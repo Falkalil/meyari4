@@ -288,8 +288,8 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     <h2><span class="n">٢</span> ملف النتائج</h2><p class="sub">ملف Excel الذي يصل من الإدارة، دون أي تعديل.</p>
     <div class="drop" id="drop">
       <div class="up"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></div><b>اسحب الملف هنا أو اضغط للاختيار</b>
-      <div class="muted" style="margin-top:6px">xlsx أو xls أو csv — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)</div>
-      <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" multiple hidden>
+      <div class="muted" style="margin-top:6px">xlsx أو xlsm أو xls أو csv — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)</div>
+      <input type="file" id="fileIn" accept=".xlsx,.xlsm,.xls,.xlsb,.ods,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv" multiple hidden>
     </div>
     <div class="note"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>الملف يُقرأ داخل جهازك فقط، ولا يُرفع إلى أي خادم. تُحفظ البيانات في متصفحك ويمكنك مسحها في أي وقت.</span></div>
     <div class="row">
@@ -519,7 +519,9 @@ async function readFiles(files){
   if(typeof XLSX==='undefined'){toast('تعذّر تحميل قارئ Excel.');return}
   TABLES=[];
   for(const f of files){
-    try{const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
+    try{const buf=await f.arrayBuffer();let wb;
+      if(/\.(csv|txt)$/i.test(f.name)){let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('\uFFFD')){try{txt=new TextDecoder('windows-1256').decode(buf)}catch(e){}}wb=XLSX.read(txt.replace(/^\uFEFF/,''),{type:'string',raw:false})}
+      else wb=XLSX.read(buf,{type:'array',cellDates:false});
       wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true,blankrows:false});const merges=wb.Sheets[sn]['!merges']||[];const t=buildTable(rows,merges,f.name,sn);if(t)TABLES.push(t)});
     }catch(e){toast('تعذّرت قراءة الملف '+esc(f.name)+': '+esc(e.message))}
   }
@@ -548,31 +550,37 @@ function buildTable(rows,merges,fname,sname){
   }
   const data=rows.slice(start).filter(r=>r&&r.some(v=>v!=null&&String(v).trim()!==''));
   const cols=head.map((h,c)=>({c,h,p:parent[c],label:(parent[c]&&parent[c]!==h?parent[c]+' / ':'')+(h||('عمود '+(c+1))),samples:data.slice(0,4).map(r=>r[c]).filter(v=>v!=null)}));
-  cols.forEach(col=>autoMap(col,data));
+  cols.forEach(col=>autoMap(col,data,sname,fname));
+  if(!cols.some(c=>c.role==='name')){ // احتياط: أول عمود نصي يشبه الأسماء
+    const cand=cols.map(c=>{const v=data.map(r=>r[c.c]).filter(x=>x!=null&&typeof x==='string'&&toNum(x)==null);const w=v.length?mean(v.map(x=>x.trim().split(/\s+/).length)):0;return {c,ratio:data.length?v.length/data.length:0,w,uniq:new Set(v).size}}).filter(x=>x.ratio>.7&&x.w>=2&&x.uniq>data.length*.6).sort((a,b)=>b.w-a.w)[0];
+    if(cand)cand.c.role='name'}
   return {fname,sname,cols,rows:data};
 }
 
-function autoMap(col,data){
-  const strip=x=>x.replace(/^(مجالات|مجال|نسبه|درجه|متوسط)\s+/,'');
+function autoMap(col,data,sname='',fname=''){
+  const strip=x=>x.replace(/[()\[\]%٪]/g,' ').replace(/^(مجالات|مجال|نسبه اتقان|نسبه|درجه|متوسط|اتقان|المجال)\s*[:：\-–]?\s*/,'').replace(/\s+(النسبه|المئويه|نسبه)$/,'').replace(/\s+/g,' ').trim();
   const h=strip(norm(col.h)),p=strip(norm(col.p)),raw=norm(col.h);
   const nums=data.map(r=>toNum(r[col.c])).filter(v=>v!=null);
   const numRatio=data.length?nums.length/data.length:0;
   col.role='ignore';col.subj='';col.dom='';col.max=100;
-  if(/^(اسم )?المدرسه$|^المدرسه|school/.test(raw)&&numRatio<.5){col.role='school';return}
-  if(/الرقم الوزاري|رقم المدرسه/.test(raw)){col.role='minno';return}
+  if(/^(اسم )?المدرسه|school/.test(raw)&&numRatio<.5){col.role='school';return}
+  if(/الرقم الوزاري|رقم المدرسه|رمز المدرسه|الرقم الاحصائي|الرقم المدرسي|school ?(id|code|no)/.test(raw)){col.role='minno';return}
   if(/^(الصف|الجنس|السلطه|المرحله|الاداره|المكتب)$/.test(raw)){return}
-  if(/اسم|الطالب$|name/.test(h)&&numRatio<.5){col.role='name';return}
+  if(/اسم|الطالب$|الطالبه$|^الاسم|name|student/.test(h)&&numRatio<.5){col.role='name';return}
   if(/^(ال)?فصل$|الشعبه|الفصل الدراسي|class|section/.test(h)&&!/دراسي/.test(h)){col.role='class';return}
-  if(/^الفصل$|^فصل$/.test(h)){col.role='class';return}
-  if(/هويه|السجل|اقامه|رقم الطالب|^id$/.test(raw)){col.role='id';return}
+  if(/^(الفصل|فصل|الشعبه|شعبه|رقم الفصل)$/.test(h)){col.role='class';return}
+  if(/هويه|السجل|اقامه|رقم الطالب|national|^id$/.test(raw)){col.role='id';return}
   if(/^الماده$|^ماده$|subject/.test(h)&&numRatio<.5){col.role='subjcol';return}
   if(numRatio<.5){const txt=data.map(r=>norm(r[col.c])).filter(Boolean);if(txt.length&&txt.filter(t=>/غائب|لم يختبر/.test(t)).length>txt.length*.5)col.role='ignore';return}
   const mx=nums.length?Math.max(...nums):100;
   col.max=mx<=1?1:100;
   const dom=DOMS.find(d=>d.re.test(h))||(!h&&DOMS.find(d=>d.re.test(p)));
   if(dom&&!SUBJ.some(s=>s.re.test(h))){col.role='domain';col.dom=dom.d;const ps=SUBJ.find(s=>s.re.test(p));col.subj=ps?ps.k:dom.s;return}
+  const sheetSj=SUBJ.find(s=>s.re.test(norm(sname)))||SUBJ.find(s=>new RegExp(s.re.source.replace(/\^|\$/g,''),'i').test(norm(fname)));
+  if(dom&&!col.subj&&sheetSj)col.subj=sheetSj.k;
   const sj=SUBJ.find(s=>s.re.test(h))||SUBJ.find(s=>s.re.test(p));
   if(sj){col.role='subject';col.subj=sj.k;return}
+  if(sheetSj&&/^(النسبه|الدرجه|المجموع|الاجمالي|النتيجه|النسبه الاجماليه|الدرجه الكليه)$/.test(h)){col.role='subject';col.subj=sheetSj.k;return}
   if(/اجمالي|المجموع|النسبه|total/.test(raw)){col.role='ignore';return}
 }
 
@@ -593,7 +601,7 @@ function renderMap(){
   renderItems();renderSchools();
 }
 let ITEMS={};let SCH='';
-function schoolsList(){const m=new Map();TABLES.filter(t=>!t.skip).forEach(t=>{const sc=t.cols.find(c=>c.role==='school'),mn=t.cols.find(c=>c.role==='minno');if(!sc&&!mn)return;t.rows.forEach(r=>{const k=schKey(r,sc,mn);if(!k)return;if(!m.has(k))m.set(k,{k,name:sc?String(r[sc.c]??'').trim():'',no:mn?String(r[mn.c]??'').trim():'',n:0});m.get(k).n++})});return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
+function schoolsList(){const m=new Map();TABLES.filter(t=>!t.skip).forEach(t=>{const sc=t.cols.find(c=>c.role==='school'),mn=t.cols.find(c=>c.role==='minno');if(!sc&&!mn)return;t.rows.forEach(r=>{const k=schKey(r,sc,mn);if(!k)return;if(!m.has(k))m.set(k,{k,name:sc?String(r[sc.c]??'').replace(/\*+/g,'').trim():'',no:mn?String(r[mn.c]??'').trim():'',n:0});m.get(k).n++})});return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'ar'))}
 function schKey(r,sc,mn){const v=mn?r[mn.c]:sc?r[sc.c]:null;return v==null?'':String(v).trim()}
 function renderSchools(){
   let el=$('#schArea');if(!el){el=document.createElement('div');el.id='schArea';$('#itemsArea').after(el)}
@@ -642,8 +650,8 @@ function buildData(){
     if(!nameC)return;
     t.rows.forEach(r=>{
       const name=String(r[nameC.c]??'').trim();if(!name||/^(المجموع|الاجمالي|المتوسط)/.test(norm(name)))return;
-      const id=idC?String(r[idC.c]??'').trim():'';const sk=schKey(r,scC,mnC);const key=norm(name)+'|'+id+'|'+sk;
-      if(!studs.has(key))studs.set(key,{key,name,id,sch:sk,schName:scC?String(r[scC.c]??'').trim():'',schNo:mnC?String(r[mnC.c]??'').trim():'',cls:'',s:{}});
+      const id=idC?String(r[idC.c]??'').trim():'';const sk=schKey(r,scC,mnC);const k0=norm(name)+'|'+sk;const ex=studs.get(k0);const key=(ex&&ex.id&&id&&ex.id!==id&&/\d/.test(id)&&/\d/.test(ex.id))?k0+'|'+id:k0;
+      if(!studs.has(key))studs.set(key,{key,name,id,sch:sk,schName:scC?String(r[scC.c]??'').replace(/\*+/g,'').trim():'',schNo:mnC?String(r[mnC.c]??'').trim():'',cls:'',s:{}});
       const st=studs.get(key);if(clsC&&r[clsC.c]!=null&&String(r[clsC.c]).trim())st.cls=String(r[clsC.c]).trim();
       const rowSubj=sjC?String(r[sjC.c]??'').trim():'';
       t.cols.filter(c=>c.role==='subject'||c.role==='domain').forEach(c=>{
@@ -664,7 +672,7 @@ function buildData(){
     delete o.seen;delete o.absMark});
     const ps=subjects.map(sj=>st.s[sj.name]).filter(o=>!o.abs&&o.pct!=null).map(o=>o.pct);
     st.total=ps.length?mean(ps):null;st.absAll=!ps.length;});
-  const schs=new Set(students.map(s=>s.sch));let ref=null,mine=students;
+  const schs=new Set(students.map(s=>s.sch));let ref=null,mine=[...students];
   if(schs.size>1){if(!SCH)throw new Error('الملف يضم أكثر من مدرسة: اختر مدرستك من القائمة أولًا.');
     mine=students.filter(s=>s.sch===SCH);ref=buildRef(students,subjects,SCH);
     const f=mine[0];if(f){if(f.schName)S.settings.school=f.schName;if(f.schNo)S.settings.minNo=ar(f.schNo)}}
