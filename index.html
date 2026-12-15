@@ -75,6 +75,9 @@ label.f input:focus,label.f select:focus,.toolbar select:focus{outline:0;border-
 .drop .up{width:58px;height:58px;border-radius:18px;margin:0 auto 10px;background:#fff;display:grid;place-items:center;box-shadow:var(--sh)}
 .drop .up svg{width:26px;height:26px;stroke:var(--teal)}
 .drop b{color:var(--navy);font-size:17px;font-weight:700}
+.help{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--muted);text-align:center;flex-wrap:wrap}
+.help a{width:28px;height:28px;border-radius:50%;background:#25d366;display:inline-grid;place-items:center;box-shadow:0 4px 10px -4px #25d366;transition:.15s}
+.help a:hover{transform:scale(1.1)}
 .note,.ok,.err{display:flex;gap:9px;align-items:flex-start;padding:11px 14px;border-radius:12px;font-size:14px;margin:12px 0}
 .note{background:#f8f5ea;color:#5a5236}
 .ok{background:#e9f8f0;color:#165b3c}
@@ -291,6 +294,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
       <div class="muted" style="margin-top:6px">xlsx أو xlsm أو xls أو csv — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)</div>
       <input type="file" id="fileIn" accept=".xlsx,.xlsm,.xls,.xlsb,.ods,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv" multiple hidden>
     </div>
+    <div class="help">لم يتعرّف الموقع على ملفك؟ أرسله عبر واتساب، ونضيف صيغته للموقع <a href="https://wa.me/966509230447" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.8c-1.5 0-3-.4-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.2-.3z"/></svg></a></div>
     <div class="note"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>الملف يُقرأ داخل جهازك فقط، ولا يُرفع إلى أي خادم. تُحفظ البيانات في متصفحك ويمكنك مسحها في أي وقت.</span></div>
     <div class="row">
       <button class="btn sec" id="tplBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg> نموذج Excel فارغ</button>
@@ -371,7 +375,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
       <a class="wa" href="https://wa.me/966509230447" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.8c-1.5 0-3-.4-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.2-.3z"/></svg></a>
     </div>
   </div>
-  <div class="copy">معياري · <b id="ver">الإصدار ١.٣ — ٦ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ١.٤ — ٦ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide" id="iosModal"><div class="box"><b style="color:var(--navy);font-size:17px">تثبيت «معياري» على جهازك</b>
