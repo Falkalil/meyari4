@@ -135,6 +135,52 @@ table.map select,table.map input{border:1.5px solid var(--line);border-radius:9p
 @media (max-width:600px){.brand small{display:none}.toolbar{position:static}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* ===== لوحة النتائج ===== */
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px}
+.dsel{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:40px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px}
+.kc .kt{font-size:13px;color:var(--muted);font-weight:600}
+.kc .kv{font-size:30px;font-weight:700;color:var(--navy);line-height:1.15;font-family:Tajawal,"IBM Plex Sans Arabic",sans-serif}
+.kc .ks{font-size:13px;color:var(--muted)}
+.kc.main{grid-column:span 2;background:linear-gradient(135deg,var(--navy2),var(--navy) 55%,#0f7f88);color:#fff;border:0;position:relative;overflow:hidden}
+.kc.main:after{content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffffff22,transparent 65%)}
+.kc.main .kt,.kc.main .ks{color:#d6eef0}.kc.main .kv{color:#fff;font-size:40px}
+.kc.main .lvp{font-size:15px;background:var(--c);color:#fff;border-radius:20px;padding:2px 12px;vertical-align:middle}
+.kc.main .rk{margin-top:6px;font-size:13px;color:#d6eef0}.kc.main .rk b{color:#fff;font-size:16px}
+.kc.warn .kv{color:var(--red)}
+.kc .mini .sbar{height:8px;margin:6px 0 0;font-size:0}
+.lvt{font-weight:700}
+.dl{font-weight:700;direction:rtl;unicode-bidi:isolate}.dl.up{color:var(--green)}.dl.dn{color:var(--red)}
+.kc.main .dl.up{color:#7ff0c0}.kc.main .dl.dn{color:#ffb3b3}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.dgrid .card{margin-bottom:18px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dh h3,.og h3{margin:0;font-size:15.5px;color:var(--navy)}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.lg i.sch,.b.sch{background:linear-gradient(90deg,var(--teal),var(--green))}.lg i.adm,.b.adm{background:#9fb3c0}
+.cmp{display:flex;flex-direction:column;gap:10px}
+.cr{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.cl{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3}.cl small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.cb{display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:8px;padding:4px}
+.b{height:16px;border-radius:5px;position:relative;min-width:2px;transition:width .5s}
+.b span{position:absolute;inset-inline-start:calc(100% + 6px);top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.b.adm{height:10px}.b.adm span{font-weight:500;color:var(--muted);font-size:10.5px}
+.og{margin-bottom:6px}.og+.og{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.og h3{margin-bottom:8px}
+.orow{display:flex;align-items:center;gap:12px;padding:9px 4px;border-radius:12px;transition:.15s}
+.orow:hover{background:var(--bg)}
+.oic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.ot{flex:1;min-width:0}.ot b{display:block;font-size:14.5px;color:var(--ink)}.ot small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+.ob{display:flex;gap:6px;flex:none}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:10px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 .c{border-radius:20px;padding:3px 11px;font-size:12.5px;border:1px solid var(--line)}
+.chips2 .c b{font-family:Tajawal,sans-serif}
+.chips2 .ok2{background:#e9f8f0;border-color:#bfe8d1;color:#165b3c}.chips2 .bad{background:#fdeeee;border-color:#f3cfcf;color:#8b2a2a}
+@media (max-width:860px){.dgrid{grid-template-columns:1fr}.kc.main{grid-column:1/-1}.cr{grid-template-columns:96px 1fr}}
+@media (prefers-color-scheme:dark){.kc{background:#11232c}.chips2 .ok2{background:#0f2c21;border-color:#1d5a40;color:#a6e8c6}.chips2 .bad{background:#331616;border-color:#5a2525;color:#f4b4b4}}
 /* ===== الوضع الليلي للواجهة — التقارير تبقى بيضاء دائمًا ===== */
 :root{color-scheme:light}
 @media (prefers-color-scheme:dark){
@@ -293,10 +339,10 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
 <header class="topbar noprint"><div class="bar">
   <a class="brand" href="#"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="12" width="4" height="9" rx="1.2"/><rect x="10" y="6" width="4" height="15" rx="1.2"/><rect x="17" y="9" width="4" height="12" rx="1.2"/></svg></div>
   <div>معياري<small>تحليل نتائج الاختبارات المعيارية</small></div></a>
-  <nav class="tabs"><button class="tab on" data-v="data"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>البيانات</span></button><button class="tab" data-v="analysis" disabled><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>تقرير التحليل</span></button><button class="tab" data-v="teacher" disabled><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>تقرير المعلم</span></button><button class="tab" data-v="plans" disabled><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>الخطط العلاجية</span></button><button class="tab" data-v="cycles"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>الدورات</span></button></nav>
+  <nav class="tabs"><button class="tab on" data-v="data"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>البيانات</span></button><button class="tab" data-v="dash" disabled><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة النتائج</span></button><button class="tab" data-v="analysis" disabled><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>تقرير التحليل</span></button><button class="tab" data-v="teacher" disabled><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>تقرير المعلم</span></button><button class="tab" data-v="plans" disabled><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>الخطط العلاجية</span></button><button class="tab" data-v="cycles"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>الدورات</span></button></nav>
   <button class="instBtn hide" id="instBtn" title="تثبيت التطبيق"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg><span>تثبيت</span></button>
 </div></header>
-<nav class="bnav noprint"><button class="tab on" data-v="data"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>البيانات</span></button><button class="tab" data-v="analysis" disabled><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>تقرير التحليل</span></button><button class="tab" data-v="teacher" disabled><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>تقرير المعلم</span></button><button class="tab" data-v="plans" disabled><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>الخطط العلاجية</span></button><button class="tab" data-v="cycles"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>الدورات</span></button></nav>
+<nav class="bnav noprint"><button class="tab on" data-v="data"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>البيانات</span></button><button class="tab" data-v="dash" disabled><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>اللوحة</span></button><button class="tab" data-v="analysis" disabled><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>التحليل</span></button><button class="tab" data-v="teacher" disabled><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>المعلم</span></button><button class="tab" data-v="plans" disabled><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>الخطط</span></button><button class="tab" data-v="cycles"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>الدورات</span></button></nav>
 
 <main>
 <!-- ============ DATA VIEW ============ -->
@@ -354,6 +400,11 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
 </section>
 
 <!-- ============ ANALYSIS VIEW ============ -->
+<section class="view hide" id="v-dash">
+  <div class="card dhead"><div id="dHead"></div><label class="muted" style="display:flex;gap:8px;align-items:center">الفصل:<select id="dClass" class="dsel"></select></label></div>
+  <div class="kgrid" id="dKpi"></div>
+  <div class="dgrid"><div class="card" id="dCmp"></div><div><div class="card" id="dOut"></div><div class="card" id="dStu"></div></div></div>
+</section>
 <section class="view hide" id="v-analysis">
   <div class="toolbar noprint">
     <label class="muted">الفصل:</label><select id="aClass"></select>
@@ -405,7 +456,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ١.٧ — ٧ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ١.٨ — ٧ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -682,7 +733,7 @@ $('#applyBtn').onclick=()=>{
     const cyc={id:Date.now(),label,measure:S.settings.measure,grade:S.settings.grade,saved:hijri(new Date()),settings:{...S.settings},data:d};
     S.cycles=S.cycles.filter(c=>!(c.measure===cyc.measure&&c.grade===cyc.grade&&c.settings.year===cyc.settings.year));S.cycles.push(cyc);S.curCycle=cyc.id;save();
     toast(`✓ تم اعتماد ${ar(d.students.length)} طالبًا في ${ar(d.subjects.length)} مادة. انتقل إلى تقرير التحليل.`,'ok','#applyMsg');
-    enableTabs();renderSettings();show('analysis');countRun();
+    enableTabs();renderSettings();show('dash');countRun();
   }catch(e){toast(esc(e.message),'err','#applyMsg')}
 };
 
@@ -805,10 +856,10 @@ $('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=
 $('#clrBtn').onclick=()=>confirmBox('سيتم مسح كل البيانات والدورات المحفوظة من هذا المتصفح. هل أنت متأكد؟',()=>{localStorage.removeItem(KEY);location.reload()});
 
 /* ================= navigation ================= */
-function enableTabs(){document.querySelectorAll('.tab').forEach(b=>{if(['analysis','teacher','plans'].includes(b.dataset.v))b.disabled=!S.data})}
+function enableTabs(){document.querySelectorAll('.tab').forEach(b=>{if(['dash','analysis','teacher','plans'].includes(b.dataset.v))b.disabled=!S.data})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function show(v){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
-  if(v==='analysis')renderAnalysis();if(v==='teacher')renderTeacher();if(v==='plans')renderPlans();if(v==='cycles')renderCycles();window.scrollTo(0,0);fitPages()}
+  if(v==='dash')renderDash();if(v==='analysis')renderAnalysis();if(v==='teacher')renderTeacher();if(v==='plans')renderPlans();if(v==='cycles')renderCycles();window.scrollTo(0,0);fitPages()}
 const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function doPrint(id){if(IS_IOS){makePDF(id);return} // الآيفون لا يطبع من التطبيق المثبّت: نُنشئ PDF ونفتح قائمة المشاركة (طباعة/حفظ)
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('printing',v.id===id));window.print()}
@@ -969,6 +1020,58 @@ function card(s,R,subs,n,pm){const p=findPrev(pm,s);
   <div class="sc3"><div>النسبة الإجمالية<b>${pc(s.total,0)}</b>متوسط المدرسة ${pc(R.avg)}</div>${subs.slice(0,2).map(sj=>`<div>${esc(sj.name)}<b>${s.s[sj.name].abs?'غائب':pc(s.s[sj.name].pct,0)}</b>متوسط المدرسة ${pc(R.subj[sj.name].avg)}</div>`).join('')}</div>
   ${subs.flatMap(sj=>sj.domains.map(d=>{const v=s.s[sj.name].abs?null:s.s[sj.name].d[d];const avg=(R.dom.find(x=>x.d===d&&x.s===sj.name)||{}).avg;const c=v==null?'#ccc':CT[ctIdx(v)].col;return `<div class="drow"><span>${esc(d)}</span><div class="tr"><div style="width:${v||0}%;background:${c}"></div>${avg!=null?`<span style="inset-inline-start:${avg}%"></span>`:''}</div><b style="color:${c}">${pc(v)}</b></div>`})).join('')}
   <div class="muted" style="font-size:7.8pt">الخط الداكن = متوسط المدرسة</div></div>`}
+
+/* ================= لوحة النتائج ================= */
+const sgn=d=>d==null||isNaN(d)?'':`<span class="dl ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${f1(Math.abs(d))}</span>`;
+function goView(v,set,pdf){show(v);
+  if(set){Object.entries(set).forEach(([k,val])=>{const el=$('#'+k);if(el){if(![...el.options].some(o=>o.value===val))return;el.value=val}});
+    if(v==='teacher')renderTeacher();if(v==='plans')renderPlans();if(v==='analysis')renderAnalysis()}
+  if(pdf)setTimeout(()=>makePDF('v-'+v),300)}
+function renderDash(){
+  if(!S.data)return;
+  const dC=$('#dClass');const cv=dC.value;fillSelect(dC,[['','كل الفصول']].concat(S.data.classes.map(c=>[c,'فصل '+c])),cv);dC.onchange=renderDash;
+  const cls=dC.value,st=S.settings,subs=S.data.subjects,studs=curStudents(cls),R=stats(studs,subs),REF=cls?null:S.data.ref;
+  const L=R.avg!=null?lv(R.avg):LV[4],top2=R.lvc[0]+R.lvc[1],need=R.takers.filter(s=>s.total<50).length;
+  $('#dHead').innerHTML=`<div><h2 style="margin:0">${esc(st.school||'المدرسة')}</h2><p class="sub" style="margin:2px 0 0">${esc(st.measure)} | ${esc(st.grade)}${cls?' | فصل '+esc(cls):''} | ${ar(R.takers.length)} ${R.takers.length>10?'طالبًا':'طلاب'}</p></div>`;
+  // بطاقات المؤشرات
+  const kc=(t,v,sub,extra='',cls2='')=>`<div class="kc ${cls2}"><div class="kt">${t}</div><div class="kv">${v}</div><div class="ks">${sub}</div>${extra}</div>`;
+  let k=`<div class="kc main" style="--c:${L.col}"><div class="kt">النسبة الإجمالية للمدرسة</div><div class="kv">${pc(R.avg)} <span class="lvp">${L.n}</span></div>
+    <div class="ks">${REF&&REF.avg!=null?`${sgn(R.avg-REF.avg)} عن الإدارة (${pc(REF.avg)})`:'—'}</div>${REF&&REF.rank&&REF.rank.r?`<div class="rk">الترتيب <b>${ar(REF.rank.r)}</b> من ${ar(REF.rank.of)} مدرسة</div>`:''}</div>`;
+  subs.forEach(sj=>{const x=R.subj[sj.name],y=REF&&REF.subj[sj.name];const l=x.avg!=null?lv(x.avg):LV[4];
+    k+=kc(esc(sj.name),pc(x.avg),`<span class="lvt" style="color:${l.col}">${l.n}</span> ${y&&y.avg!=null?sgn(x.avg-y.avg)+' عن الإدارة':''}`,`<div class="mini">${sbar(x.ct,0,CT.map(c=>c.col))}</div>`)});
+  k+=kc('ممتاز وجيد جدًا',ar(top2),`${pc(R.takers.length?top2/R.takers.length*100:null)} من الطلبة`);
+  k+=kc('يحتاجون دعمًا',ar(need),'إجمالي دون ٪٥٠','', need?'warn':'');
+  $('#dKpi').innerHTML=k;
+  // رسم المقارنة
+  const bars=(rows)=>`<div class="cmp">${rows.map(r=>`<div class="cr"><div class="cl">${r.l}<small>${r.s||''}</small></div><div class="cb">
+    <div class="b sch" style="width:${r.a||0}%"><span>${pc(r.a)}</span></div>${r.b!=null?`<div class="b adm" style="width:${r.b}%"><span>${pc(r.b)}</span></div>`:''}</div></div>`).join('')}</div>`;
+  const leg=`<div class="lg"><span><i class="sch"></i>المدرسة${cls?' (الفصل)':''}</span>${REF?'<span><i class="adm"></i>الإدارة</span>':''}</div>`;
+  $('#dCmp').innerHTML=`<div class="dh"><h3>المقارنة بالإدارة — المواد</h3>${leg}</div>`+bars([{l:'النسبة الإجمالية',a:R.avg,b:REF&&REF.avg}].concat(subs.map(sj=>({l:esc(sj.name),a:R.subj[sj.name].avg,b:REF&&REF.subj[sj.name]&&REF.subj[sj.name].avg}))))+
+    `<div class="dh" style="margin-top:18px"><h3>المجالات</h3>${leg}</div>`+bars(R.dom.filter(d=>d.avg!=null).map(d=>({l:esc(d.d),s:esc(d.s),a:d.avg,b:REF&&(REF.dom[d.s+'|'+d.d]||{}).avg})))+
+    `<div class="dh" style="margin-top:18px"><h3>مستويات الأداء</h3></div>${sbar(R.lvc,0,LV.map(l=>l.col))}${legLv(R.lvc)}`;
+  // المخرجات
+  const row=(ic,col,t,sub,open,pdf)=>`<div class="orow"><span class="oic" style="background:${col}">${ic}</span><div class="ot"><b>${t}</b><small>${sub}</small></div><div class="ob"><button class="btn sec sm" onclick="${open}">فتح</button>${pdf?`<button class="btn sm" onclick="${pdf}">PDF</button>`:''}</div></div>`;
+  const I=p=>`<svg class="i" viewBox="0 0 24 24" style="stroke:#fff">${p}</svg>`;
+  const icR=I('<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>'),icT=I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),icP=I('<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M12 11v5M9.5 13.5h5"/>'),icE=I('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),icW=I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>'),icQ=I('<path d="M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="18" r=".6"/>'),icX=I('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>');
+  const j=s=>JSON.stringify(s).replace(/"/g,'&quot;');
+  let o=`<div class="og"><h3>التقارير</h3>`+row(icR,'var(--teal)','تقرير التحليل','الغلاف والمؤشرات والمجالات والمستويات وكشف النتائج والبطاقات الفردية',`goView('analysis',{aClass:${j(cls)}})`,`goView('analysis',{aClass:${j(cls)}},1)`);
+  subs.forEach(sj=>{o+=row(icT,'var(--blue)','تقرير المعلم · '+esc(sj.name),`${esc(S.teachers[sj.name]||'المعلم')} — ${ar(R.subj[sj.name].n)} طالبًا، المتوسط ${pc(R.subj[sj.name].avg)}`,`goView('teacher',{tSubj:${j(sj.name)},tClass:${j(cls)}})`,`goView('teacher',{tSubj:${j(sj.name)},tClass:${j(cls)}},1)`)});
+  o+=row(icX,'#5b6f7a','كشف النتائج Excel','ترتيب الطلاب ونسبهم في كل مادة ومجال',`goView('analysis',{aClass:${j(cls)}});setTimeout(()=>$('#xlsOut').click(),200)`)+`</div>`;
+  o+=`<div class="og"><h3>الخطط</h3>`;
+  subs.forEach(sj=>{const x=R.subj[sj.name];const tg=x.part.filter(s=>sj.domains.some(d=>{const v=s.s[sj.name].d[d];return v!=null&&v<75}));const wk=x.doms.filter(d=>d.avg!=null&&(d.avg<75||d.ct[2])).sort((a,b)=>a.avg-b.avg).map(d=>d.d);
+    o+=row(icP,'var(--orange)','خطة علاجية · '+esc(sj.name),tg.length?`${ar(tg.length)} طالبًا دون التمكن${wk.length?' في '+wk.slice(0,3).map(esc).join(' أو '):''}`:'لا يوجد طلبة دون التمكن',`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}})`,`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}},1)`)});
+  const enrN=subs.map(sj=>R.subj[sj.name].part.filter(s=>s.s[sj.name].pct>=75).length);
+  o+=row(icE,'var(--green)','الخطة الإثرائية',subs.map((sj,i)=>`${esc(sj.name)}: ${ar(enrN[i])} متمكنًا`).join(' · '),`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}},1)`)+`</div>`;
+  const stuWs=subs.reduce((a,sj)=>a+R.subj[sj.name].part.filter(s=>sj.domains.some(d=>{const v=s.s[sj.name].d[d];return v!=null&&v<75})).length,0);
+  o+=`<div class="og"><h3>أوراق العمل والقياس</h3>`+row(icW,'#8a6fd1','أوراق العمل لكل مجال','ورقة علاجية وأخرى إثرائية لكل مجال مع مفتاح الإجابة',`goView('plans',{pSubj:'*',pType:'ws',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'ws',pClass:${j(cls)}},1)`)+
+    row(icW,'#b05fb8','أوراق عمل باسم كل طالب',`أوراق علاجية لـ ${ar(stuWs)} حالة، وإثرائية للمتمكنين`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}},1)`)+
+    row(icQ,'var(--navy)','نموذج أسئلة (قياس أثر الخطة)','أسئلة موزعة حسب أولوية المجالات مع ورقة الإجابة والمفتاح وسجل الرصد',`goView('plans',{pSubj:'*',pType:'quiz',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'quiz',pClass:${j(cls)}},1)`)+`</div>`;
+  $('#dOut').innerHTML=o;
+  // الطلبة
+  const sup=R.sorted.filter(s=>s.total<65).reverse(),top=R.sorted.slice(0,5);
+  $('#dStu').innerHTML=`<div class="dh"><h3>الأعلى أداءً</h3></div><div class="chips2">${top.map(s=>`<span class="c ok2">${esc(s.name)} <b>${pc(s.total,0)}</b></span>`).join('')}</div>
+   <div class="dh" style="margin-top:14px"><h3>الأولى بالدعم (دون ٪٦٥)</h3><span class="pill">${ar(sup.length)}</span></div><div class="chips2">${sup.length?sup.map(s=>`<span class="c bad">${esc(s.name)} <b>${pc(s.total,0)}</b></span>`).join(''):'<span class="muted">لا يوجد</span>'}</div>`;
+}
 
 /* ================= TEACHER REPORT ================= */
 function renderTeacher(){
@@ -1332,7 +1435,7 @@ function renderQuiz(subs,cls,withKey,withRec){
 /* ================= cycles ================= */
 function renderCycles(){
   $('#cycList').innerHTML=S.cycles.length?[...S.cycles].reverse().map(c=>`<div class="cyc"><div><b>${esc(c.label)}</b> <span class="pill">${esc(c.settings.year)}</span>${c.id===S.curCycle?' <span class="pill" style="background:#e8f7ef;color:var(--green)">الحالية</span>':''}<div class="muted" style="font-size:12.5px">${ar(c.data.students.length)} طالبًا · ${esc(c.data.subjects.map(s=>s.name).join('، '))} · حُفظت ${esc(c.saved)}</div></div><div class="row"><button class="btn sec" data-open="${c.id}">فتح</button><button class="btn red" data-del="${c.id}">حذف</button></div></div>`).join(''):'<div class="muted">لا توجد دورات محفوظة بعد.</div>';
-  $('#cycList').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const c=S.cycles.find(x=>String(x.id)===b.dataset.open);S.data=c.data;S.settings={...c.settings};ITEMS=c.data.items||{};S.curCycle=c.id;save();renderSettings();enableTabs();show('analysis')});
+  $('#cycList').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const c=S.cycles.find(x=>String(x.id)===b.dataset.open);S.data=c.data;S.settings={...c.settings};ITEMS=c.data.items||{};S.curCycle=c.id;save();renderSettings();enableTabs();show('dash')});
   $('#cycList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('حذف هذه الدورة؟',()=>{S.cycles=S.cycles.filter(x=>String(x.id)!==b.dataset.del);if(String(S.curCycle)===b.dataset.del){S.curCycle=null}save();renderCycles()}));
 }
 
