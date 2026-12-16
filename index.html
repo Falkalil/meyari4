@@ -380,7 +380,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ١.٥ — ٧ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ١.٦ — ٧ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide" id="iosModal"><div class="box"><b style="color:var(--navy);font-size:17px">تثبيت «معياري» على جهازك</b>
@@ -506,7 +506,7 @@ function toast(m,cls='err',el='#fileMsg'){$(el).innerHTML=`<div class="${cls}">$
 function confirmBox(t,cb){$('#mText').innerHTML=t;$('#modal').classList.remove('hide');$('#mYes').onclick=()=>{$('#modal').classList.add('hide');cb()};$('#mNo').onclick=()=>$('#modal').classList.add('hide')}
 
 /* ================= settings UI ================= */
-const FIELDS=[['school','اسم المدرسة'],['minNo','الرقم الوزاري'],['gender','الجنس',['بنين','بنات']],['admin','إدارة التعليم'],['grade','الصف',['الرابع الابتدائي','الثاني المتوسط','السادس الابتدائي','الثالث المتوسط','أخرى']],['term','الفصل الدراسي',['الأول','الثاني','الثالث']],['year','العام الدراسي'],['measure','نوع القياس',MEASURES],['execDate','تاريخ التنفيذ'],['nextDate','موعد القياس القادم'],['planPeriod','مدة تنفيذ الخطة العلاجية'],['coord','منسق الاختبارات'],['principal','مدير المدرسة']];
+const FIELDS=[['school','اسم المدرسة'],['minNo','الرقم الوزاري'],['gender','الجنس',['بنين','بنات']],['admin','إدارة التعليم'],['grade','الصف',['الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الثاني المتوسط','الثالث المتوسط','أخرى']],['term','الفصل الدراسي',['الأول','الثاني','الثالث']],['year','العام الدراسي'],['measure','نوع القياس',MEASURES],['execDate','تاريخ التنفيذ'],['nextDate','موعد القياس القادم'],['planPeriod','مدة تنفيذ الخطة العلاجية'],['coord','منسق الاختبارات'],['principal','مدير المدرسة']];
 function renderSettings(){
   $('#settings').innerHTML=FIELDS.map(([k,l,o])=>`<label class="f">${l}${o?`<select data-k="${k}">${o.map(x=>`<option ${S.settings[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-k="${k}" value="${esc(S.settings[k])}" placeholder="${k==='execDate'?'مثال: ٢١ جمادى الآخرة ١٤٤٨ هـ':k==='nextDate'?(phase().next||''):k==='planPeriod'?(phase().per||''):''}">`}</label>`).join('')+
   (S.data?S.data.subjects.map(s=>`<label class="f">معلم ${esc(s.name)}<input data-t="${esc(s.name)}" value="${esc(S.teachers[s.name]||'')}"></label>`).join(''):'');
@@ -546,6 +546,7 @@ function buildTable(rows,merges,fname,sname){
   let hr=-1,best=-1;
   for(let r=0;r<Math.min(25,rows.length);r++){const row=rows[r]||[];const strs=row.filter(v=>v!=null&&typeof v==='string'&&toNum(v)==null&&String(v).trim()).length;const hasName=row.some(v=>/اسم|الطالب|name/i.test(norm(v)));const sc=strs+(hasName?100:0);if(sc>best){best=sc;hr=r}}
   if(best<2)return null;
+  if(isFormsHead(rows[hr]||[]))return buildForms(rows,hr,fname,sname);
   const width=Math.max(...rows.slice(hr,hr+30).map(r=>(r||[]).length));
   const head=[],parent=[];
   for(let c=0;c<width;c++){head.push(String((rows[hr]||[])[c]??'').trim());let p='';if(hr>0){const pv=(rows[hr-1]||[])[c];if(pv!=null&&typeof pv==='string'&&pv.trim()!==head[c])p=pv.trim()}parent.push(p)}
@@ -596,7 +597,7 @@ function autoMap(col,data,sname='',fname=''){
 function renderMap(){
   $('#mapCard').classList.remove('hide');
   const subjOpts=[...new Set(SUBJ.map(s=>s.k).concat(TABLES.flatMap(t=>t.cols.map(c=>c.subj)).filter(Boolean)))];
-  $('#mapArea').innerHTML=TABLES.map((t,ti)=>`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
+  $('#mapArea').innerHTML=TABLES.map((t,ti)=>t.forms?formsBlock(t,ti):`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
     <label class="muted" style="font-size:13px"><input type="checkbox" data-skip="${ti}" ${t.skip?'checked':''}> تجاهل هذه الورقة</label></div>
     <div class="scroll"><table class="map"><tr><th>العمود في الملف</th><th>أمثلة</th><th>نوعه</th><th>المادة</th><th>المجال</th><th>الدرجة العظمى</th></tr>
     ${t.cols.map((c,ci)=>`<tr><td><b>${esc(c.label)}</b></td><td class="samp">${esc(c.samples.join(' · '))}</td>
@@ -606,6 +607,7 @@ function renderMap(){
     <td>${c.role==='subject'||c.role==='domain'?`<input type="number" step="any" style="max-width:90px" data-t="${ti}" data-c="${ci}" data-f="max" value="${c.max}">`:''}</td></tr>`).join('')}
     </table></div></div>`).join('')+`<datalist id="subjList">${subjOpts.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
   $('#mapArea').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const c=TABLES[el.dataset.t].cols[el.dataset.c];c[el.dataset.f]=el.dataset.f==='max'?parseFloat(el.value)||100:el.value;if(el.dataset.f==='role')renderMap();else renderItems()});
+  bindForms();
   $('#mapArea').querySelectorAll('[data-skip]').forEach(el=>el.onchange=()=>{TABLES[el.dataset.skip].skip=el.checked});
   renderItems();renderSchools();
 }
@@ -653,7 +655,7 @@ $('#applyBtn').onclick=()=>{
 function buildData(){
   const studs=new Map();const subjMap=new Map();
   const getSubj=n=>{if(!subjMap.has(n))subjMap.set(n,new Set());return subjMap.get(n)};
-  TABLES.filter(t=>!t.skip).forEach(t=>{
+  TABLES.filter(t=>!t.skip).map(t=>t.forms?formsToTable(t):t).forEach(t=>{
     const scC=t.cols.find(c=>c.role==='school'),mnC=t.cols.find(c=>c.role==='minno');
     const nameC=t.cols.find(c=>c.role==='name'),clsC=t.cols.find(c=>c.role==='class'),idC=t.cols.find(c=>c.role==='id'),sjC=t.cols.find(c=>c.role==='subjcol');
     if(!nameC)return;
@@ -689,6 +691,65 @@ function buildData(){
   students.length=0;students.push(...mine);
   return {subjects,students,ref,classes:[...new Set(students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}))};
 }
+
+/* ================= ملفات الاختبارات الإلكترونية (Microsoft/Google Forms) — درجة لكل سؤال ================= */
+const isFormsHead=head=>{const H=head.map(h=>norm(h));return H.includes('اجمالي النقاط')||H.includes('total points')||H.filter(h=>/^النقاط\s*-/.test(h)).length>=3};
+const SKW={'الرياضيات':/عدد|العدد|تقريب|العباره|قيمه|(^|\s)سم(\s|٣|²|$)|المتوسط|الحسابي|منشور|حجم|مساحه|محيط|كسر|يوزع|ضعف|اشواط|دقيقه|ساعه|ن =|التمثيل بالنقاط|درجات|ناتج|يساوي/g,
+ 'العلوم':/ماده|موصل|عازل|كهرباء|جبل|المحيط|بكتيريا|المياه|الاخصاب|النبات|الزلزال|الرصد|مصباح|طاقه|حراره|صخور|خليه|حيوان|مخلوق|القوه|الضوء|الطقس/g,
+ 'لغتي':/النص|كلمه|الجمل|الجمله|المعني|الدلالي|تسلسل|يلخص|ورد في|حقيقه|الفرق بين|اقرا|الكاتب|الفكره|عنوان/g,
+ 'اللغة الإنجليزية':/[a-z]{4,}/g};
+const DKW={'الرياضيات':[['الإحصاء والاحتمالات',/التمثيل|المتوسط|الوسيط|المنوال|البيانات|احتمال|درجات|الجدول/],['الجبر',/العباره|ن =|ن=|نمط|ضعف|متغير|معادله|مضافا/],['القياس والهندسة',/(^|\s)سم(\s|٣|²|$)|حجم|مساحه|محيط|منشور|زاويه|شكل|دقيقه|ساعه|متر|كجم|لتر|جرام/],['الأعداد',/./]],
+ 'العلوم':[['علم الأحياء',/نبات|الاخصاب|بكتيريا|حيوان|خليه|مخلوق|جذر|زهره|غذاء|تكاثر/],['علوم الأرض',/جبل|المحيط|زلزال|الرصد|صخر|طقس|بركان|التربه|الارض|القمر|الشمس|كوكب/],['العلوم الفيزيائية',/./]],
+ 'لغتي':[['الأسلوب والتراكيب',/\.{4,}|…|اعراب|تشكيل|ضبط|اكمل الفراغ|نوع الجمله/],['المعجم والدلالة',/معني|المقصود|الحقل الدلالي|مرادف|مضاد|كلمه/],['الفهم القرائي',/./]]};
+const qNum=t=>{const m=norm(t).replace(/[٠-٩]/g,d=>AD.indexOf(d)).match(/السؤال\s*\(?\s*(\d+)/);return m?+m[1]:null};
+function buildForms(rows,hr,fname,sname){
+  const head=(rows[hr]||[]).map(h=>String(h??'').trim());const H=head.map(norm);
+  const plain=i=>!/^(النقاط|الملاحظات|points|feedback)\s*-/.test(H[i]);
+  const find=re=>H.findIndex((h,i)=>plain(i)&&re.test(h));
+  let nameC=find(/^اسم الطالب|^الطالب|^اسم الطالبه|student/);if(nameC<0)nameC=find(/^الاسم$|^name$/);
+  const clsC=find(/الفصل|الشعبه|class/),schC=find(/^اسم المدرسه|^المدرسه|school/);
+  if(nameC<0)return null;
+  const meta=[nameC,clsC,schC].filter(x=>x>=0).map(i=>H[i]);
+  const data=rows.slice(hr+1).filter(r=>r&&String(r[nameC]??'').trim());
+  const qs=[];let seg=0,prev=0;
+  H.forEach((h,c)=>{const m=h.match(/^(النقاط|points)\s*-\s*(.*)$/);if(!m)return;const txt=head[c].replace(/^\S+\s*-\s*/,'').trim();if(meta.includes(norm(txt)))return;
+    const vals=data.map(r=>toNum(r[c])).filter(v=>v!=null);const n=qNum(txt);if(n!=null){if(n<=prev)seg++;prev=n}
+    qs.push({c,text:txt.replace(/\s+/g,' '),n,seg,max:Math.max(1,...vals)})});
+  if(!qs.length)return null;
+  // تسمية المادة لكل مجموعة أسئلة
+  const segs=[...new Set(qs.map(q=>q.seg))],used=new Set();
+  segs.forEach(sg=>{const T=norm(qs.filter(q=>q.seg===sg).map(q=>q.text).join(' '));
+    const sc=Object.entries(SKW).map(([k,re])=>[k,(T.match(re)||[]).length]).sort((a,b)=>b[1]-a[1]);
+    let name=sc[0][1]>0?sc[0][0]:'المادة '+ar(sg+1);if(used.has(name))name+=' '+ar(sg+1);used.add(name);
+    qs.filter(q=>q.seg===sg).forEach(q=>{q.subj=name;const L=DKW[name.replace(/ [٠-٩]+$/,'')];const t=norm(q.text);q.dom=L?(L.find(([d,re])=>re.test(t))||L[L.length-1])[0]:'المجال العام'})});
+  const sch={};if(schC>=0)data.forEach(r=>{const v=String(r[schC]??'').trim();if(v)sch[v]=(sch[v]||0)+1});
+  const schName=Object.entries(sch).sort((a,b)=>b[1]-a[1])[0];
+  return {fname,sname,cols:[],rows:data,forms:{qs,nameC,clsC,schName:schName?schName[0]:''}};
+}
+// توحيد كتابة الفصل: «سادس ب» «6/ب» «٦ب» «الشعبة ٢» ← ب
+function normCls(v){let s=String(v??'').trim();if(!s)return '';
+  let t=s.replace(/[ً-ْ]/g,'').replace(/(الصف|الفصل|الشعبة|الشعبه|شعبة|شعبه|سادس|خامس|رابع|ثالث|ثاني|أول|الأول|الرابع|الخامس|السادس|ابتدائي|متوسط)/g,' ');
+  if(/ب/.test(t))return 'ب';if(/ج/.test(t))return 'ج';if(/د/.test(t))return 'د';if(/الف|أ|ا|إ/.test(t))return 'أ';
+  const d=t.replace(/[٠-٩]/g,x=>AD.indexOf(x)).replace(/(^|\D)[4-6](\D|$)/g,' ').match(/[1-9]/);
+  return d?('أبجدهو'[+d[0]-1]||d[0]):s}
+function formsToTable(t){
+  const F=t.forms,subs=[...new Set(F.qs.map(q=>q.subj))];
+  const cols=[{c:0,role:'name'},{c:1,role:'class'}];const map=[];let ci=2;
+  subs.forEach(s=>{cols.push({c:ci,role:'subject',subj:s,max:100});map.push({c:ci++,s});[...new Set(F.qs.filter(q=>q.subj===s).map(q=>q.dom))].forEach(d=>{cols.push({c:ci,role:'domain',subj:s,dom:d,max:100});map.push({c:ci++,s,d})})});
+  const rows=t.rows.map(r=>{const o=[String(r[F.nameC]??'').trim(),F.clsC>=0?normCls(r[F.clsC]):''];
+    map.forEach(m=>{const Q=F.qs.filter(q=>q.subj===m.s&&(!m.d||q.dom===m.d));let got=0,mx=0;Q.forEach(q=>{got+=toNum(r[q.c])||0;mx+=q.max});o[m.c]=mx?got/mx*100:null});return o});
+  if(F.schName&&!S.settings.school)S.settings.school=F.schName;
+  if(F.clsC>=0){const raw=t.rows.map(r=>String(r[F.clsC]??''));const g=[['السادس الابتدائي',/سادس|^\s*[6٦]|[6٦]\s*$/],['الخامس الابتدائي',/خامس|^\s*[5٥]/],['الرابع الابتدائي',/رابع|^\s*[4٤]/]].map(([n,re])=>[n,raw.filter(x=>re.test(x)).length]).sort((a,b)=>b[1]-a[1])[0];if(g[1]>raw.length*.4)S.settings.grade=g[0]}
+  return {fname:t.fname,sname:t.sname,cols,rows};
+}
+function formsBlock(t,ti){const F=t.forms,subs=[...new Set(F.qs.map(q=>q.subj))];
+  return `<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">اختبار إلكتروني (درجة لكل سؤال)</span><span class="pill">${ar(t.rows.length)} طالبًا</span><span class="pill">${ar(F.qs.length)} سؤالًا</span></div>
+  <div class="ok">تعرّفت الأداة على ملف اختبار إلكتروني (Microsoft Forms أو ما يشبهه): ${subs.map(s=>`«${esc(s)}» ${ar(F.qs.filter(q=>q.subj===s).length)} أسئلة`).join('، ')}. صنّفت كل سؤال إلى مادة ومجال تلقائيًا، فراجع التصنيف وعدّله إن لزم.${F.schName?` المدرسة: ${esc(F.schName)}.`:''}</div>
+  <div class="scroll"><table class="map"><tr><th>م</th><th>السؤال</th><th>الدرجة</th><th>المادة</th><th>المجال</th></tr>
+  ${F.qs.map((q,qi)=>`<tr><td>${ar(qi+1)}</td><td class="samp" style="max-width:340px" title="${esc(q.text)}">${esc(q.text)}</td><td><input type="number" min="1" step="any" style="max-width:70px" data-fq="${ti},${qi}" data-ff="max" value="${q.max}"></td><td><input list="subjList" data-fq="${ti},${qi}" data-ff="subj" value="${esc(q.subj)}"></td><td><input list="domList" data-fq="${ti},${qi}" data-ff="dom" value="${esc(q.dom)}"></td></tr>`).join('')}</table></div></div>`}
+function bindForms(){
+  $('#mapArea').insertAdjacentHTML('beforeend',`<datalist id="domList">${[...new Set(DOMS.map(d=>d.d).concat(Object.values(DKW).flat().map(x=>x[0])))].map(d=>`<option value="${esc(d)}">`).join('')}</datalist>`);
+  $('#mapArea').querySelectorAll('[data-fq]').forEach(el=>el.onchange=()=>{const [ti,qi]=el.dataset.fq.split(',').map(Number);const q=TABLES[ti].forms.qs[qi];q[el.dataset.ff]=el.dataset.ff==='max'?(parseFloat(el.value)||1):el.value.trim()})}
 
 /* ================= template & demo ================= */
 $('#tplBtn').onclick=()=>{if(typeof XLSX==='undefined')return toast('قارئ Excel غير متوفر');
@@ -785,7 +846,7 @@ function renderAnalysis(){
   let o=0;
   let b=`<div class="ptitle"><h1>تقرير التحليل</h1><p>${esc(title)}</p></div>`;
   b+=sec(ORD[o++],'بطاقة المدرسة',`<table class="kv"><tr><td class="k">المدرسة</td><td>${esc(st.school)}</td><td class="k">الرقم الوزاري</td><td>${esc(ar(st.minNo))}</td></tr><tr><td class="k">الجنس</td><td>${esc(st.gender)}</td><td class="k">الصف</td><td>${esc(st.grade)}${cls?' — فصل '+esc(cls):''}</td></tr><tr><td class="k">المواد</td><td>${esc(subNames)}</td><td class="k">تاريخ الإعداد</td><td>${hijri(new Date())}</td></tr></table>`,'عدد المختبرين: '+ar(R.takers.length));
-  b+=sec(ORD[o++],'المؤشرات الرئيسة',`<div class="kpis" style="grid-template-columns:repeat(${Math.min(5,subs.length+3)},1fr)"><div class="kpi"><div class="lb">النسبة الإجمالية</div><div class="v">${pc(R.avg)}</div>${refSm(REF&&REF.avg)}</div>${subs.map(s=>`<div class="kpi"><div class="lb">${esc(s.name)}</div><div class="v">${pc(R.subj[s.name].avg)}</div>${refSm(REF&&REF.subj[s.name]&&REF.subj[s.name].avg)}</div>`).join('')}<div class="kpi"><div class="lb">عدد المختبرين</div><div class="v">${ar(R.takers.length)}</div><div class="sm">${esc(st.grade)}</div></div><div class="kpi"><div class="lb">ممتاز وجيد جدًا</div><div class="v">${pc(R.takers.length?top2/R.takers.length*100:null)}</div><div class="sm">${ar(top2)} من ${ar(R.takers.length)}</div></div></div>
+  b+=sec(ORD[o++],'المؤشرات الرئيسة',`<div class="kpis" style="grid-template-columns:repeat(${Math.min(6,subs.length+3)},1fr)"><div class="kpi"><div class="lb">النسبة الإجمالية</div><div class="v">${pc(R.avg)}</div>${refSm(REF&&REF.avg)}</div>${subs.map(s=>`<div class="kpi"><div class="lb">${esc(s.name)}</div><div class="v">${pc(R.subj[s.name].avg)}</div>${refSm(REF&&REF.subj[s.name]&&REF.subj[s.name].avg)}</div>`).join('')}<div class="kpi"><div class="lb">عدد المختبرين</div><div class="v">${ar(R.takers.length)}</div><div class="sm">${esc(st.grade)}</div></div><div class="kpi"><div class="lb">ممتاز وجيد جدًا</div><div class="v">${pc(R.takers.length?top2/R.takers.length*100:null)}</div><div class="sm">${ar(top2)} من ${ar(R.takers.length)}</div></div></div>
    <div class="strength"><b>نقاط القوة</b><br>${strong.length?'• «متمكن» في '+strong.slice(0,4).map(d=>`${esc(d.d)} (${pc(d.avg)})`).join(' و')+'<br>':''}• ${ar(top2)} من الطلبة في «ممتاز» و«جيد جدًا»${REF&&REF.avg!=null?`<br>• ${R.avg>=REF.avg?'أعلى':'أدنى'} من متوسط الإدارة بفارق ${f1(Math.abs(R.avg-REF.avg))} نقطة · ترتيب المدرسة ${rk(REF.rank)} مدرسة`:''}</div>
    <div style="font-weight:700;color:var(--navy);font-size:10pt">مستويات الأداء بالنسبة الإجمالية</div>${sbar(R.lvc,0,LV.map(l=>l.col))}${legLv(R.lvc)}`,'المستوى: '+overallLv.n);
   const subjSec=s=>{const x=R.subj[s.name];return sec(ORD[o++],esc(s.name),`<div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="lb">المشاركة</div><div class="v">${ar(x.n)} من ${ar(studs.length)}</div></div><div class="kpi"><div class="lb">لم يختبر</div><div class="v">${ar(x.absent)}</div></div><div class="kpi"><div class="lb">نسبة المشاركة</div><div class="v">${pc(studs.length?x.n/studs.length*100:null)}</div></div><div class="kpi"><div class="lb">المتوسط</div><div class="v">${pc(x.avg)}</div></div></div>${sbar(x.ct,0,CT.map(c=>c.col))}${legCt(x.ct)}`,'المتوسط '+pc(x.avg)+' · متمكن: '+ar(x.ct[0]))};
@@ -796,6 +857,7 @@ function renderAnalysis(){
   const doms=R.dom.filter(d=>d.avg!=null);const best=[...doms].sort((a,b)=>b.avg-a.avg)[0];
   b=sec(ORD[o++],'المجالات',`<div class="dombars">${doms.map(d=>{const c=CT[ctIdx(d.avg)].col;return `<div class="dom"><div class="nm">${esc(d.d)}</div><div class="sj">${esc(d.s)}</div><div class="tr"><div style="width:${d.avg}%;background:${c}"></div></div><div class="pv" style="color:${c}">${pc(d.avg)}</div></div>`}).join('')}</div>
    <div style="font-weight:700;color:var(--navy);margin:9px 0 4px;font-size:10pt">جدول المجالات</div><table class="t"><tr><th>المجال</th><th>المادة</th><th>المتوسط</th>${REF?'<th>الإدارة</th>':''}<th>متمكن</th><th>قريب من التمكن</th><th>يحتاج دعمًا</th></tr>${doms.map(d=>`<tr><td class="s">${esc(d.d)}</td><td>${esc(d.s)}</td><td class="${LV[lvIdx(d.avg)].h}"><b>${pc(d.avg)}</b></td>${REF?`<td>${pc((REF.dom[d.s+'|'+d.d]||{}).avg)}</td>`:''}${d.ct.map(c=>`<td>${ar(c)} (${pc(d.n?c/d.n*100:0)})</td>`).join('')}</tr>`).join('')}</table>`,best?'المجال الأعلى: '+esc(best.d)+' '+pc(best.avg):'');
+  if(doms.length>6){page(K,b);b=''}
   // levels table
   const lvS=subs.map(s=>R.subj[s.name].lvc);
   b+=sec(ORD[o++],'مستويات الأداء',`<table class="t"><tr><th>المستوى</th><th>المدى</th><th>النسبة الإجمالية</th>${subs.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr>${LV.map((l,i)=>`<tr><td class="s"><span class="lvl" style="background:${l.col}">${l.n}</span></td><td>${l.rng}</td><td>${ar(R.lvc[i])} (${pc(R.takers.length?R.lvc[i]/R.takers.length*100:0)})</td>${lvS.map((c,j)=>`<td>${ar(c[i])} (${pc(R.subj[subs[j].name].n?c[i]/R.subj[subs[j].name].n*100:0)})</td>`).join('')}</tr>`).join('')}</table>`,'ممتاز وجيد جدًا: '+pc(R.takers.length?top2/R.takers.length*100:null));
