@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#15445a">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light only">
 <meta name="description" content="معياري: تحليل نتائج الاختبارات المعيارية وإعداد تقارير المعلم والخطط العلاجية وأوراق العمل — يعمل دون إنترنت وبياناتك داخل جهازك.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -180,25 +180,10 @@ table.map select,table.map input{border:1.5px solid var(--line);border-radius:9p
 .chips2 .c b{font-family:Tajawal,sans-serif}
 .chips2 .ok2{background:#e9f8f0;border-color:#bfe8d1;color:#165b3c}.chips2 .bad{background:#fdeeee;border-color:#f3cfcf;color:#8b2a2a}
 @media (max-width:860px){.dgrid{grid-template-columns:1fr}.kc.main{grid-column:1/-1}.cr{grid-template-columns:96px 1fr}}
-@media (prefers-color-scheme:dark){.kc{background:#11232c}.chips2 .ok2{background:#0f2c21;border-color:#1d5a40;color:#a6e8c6}.chips2 .bad{background:#331616;border-color:#5a2525;color:#f4b4b4}}
-/* ===== الوضع الليلي للواجهة — التقارير تبقى بيضاء دائمًا ===== */
-:root{color-scheme:light}
-@media (prefers-color-scheme:dark){
- :root{color-scheme:dark;--bg:#0b1820;--line:#22394400;--line:#223a45;--muted:#9bb0ba;--ink:#e4eef2;--navy:#8fd3e0;--sh:0 1px 2px #0006,0 10px 30px -14px #000a}
- body{background-image:radial-gradient(900px 420px at 100% -10%,#0da9a61f,transparent 60%),radial-gradient(700px 380px at -10% 0,#15445a40,transparent 60%)}
- .topbar,.bnav{background:#0f2029e0!important}
- .tabs{background:#132a35}.tab.on{background:#1b3743;color:#fff}.tab:hover:not(:disabled){background:#1b374399}
- .card,.fcard,.modal .box,.cyc,.instBtn{background:#11232c}
- .toolbar{background:#11232ce6}
- label.f input,label.f select,.toolbar select,table.map select,table.map input{background:#0d1c24;color:var(--ink)}
- table.map th{background:#16303b}
- .btn.sec,.btn.red{background:#11232c}
- .drop{background:linear-gradient(180deg,#0f262c,#11232c);border-color:#1f5a5c}.drop .up{background:#16303b}
- .note{background:#2a2617;color:#e8dcb5}.ok{background:#0f2c21;color:#a6e8c6}.err{background:#331616;color:#f4b4b4}
- .card h2 .n{background:#123a3c}
- .pill{background:#16303b;color:var(--ink)}
- .hero{background:linear-gradient(125deg,#071820 0%,#0f3446 45%,#0d5e66 80%,#0b8f8c 100%)}
-}
+
+/* ===== وضع فاتح دائمًا (بلا وضع ليلي) ===== */
+:root{color-scheme:light only}
+
 /* صفحات التقارير: ألوان ثابتة فاتحة مهما كان وضع الجهاز */
 .page{flex:none;min-width:210mm;color-scheme:light;--line:#dde5ea;--muted:#62737e;--ink:#1d2b33;--navy:#15445a;background:#fff!important;color:#1d2b33}
 .pages .page *{forced-color-adjust:none}
@@ -456,7 +441,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ١.٨ — ٧ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ١.٩ — ٨ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
