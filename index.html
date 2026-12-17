@@ -137,6 +137,9 @@ table.map select,table.map input{border:1.5px solid var(--line);border-radius:9p
 
 
 /* ===== لوحة النتائج ===== */
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1.5px solid #bfe3e3;border-radius:var(--r);padding:14px 18px;margin-bottom:18px;box-shadow:var(--sh)}
+.resume b{color:var(--navy)}
+.resume small{display:block;color:var(--muted);font-size:13px}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px}
 .dsel{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:40px}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
@@ -338,6 +341,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     <p>ارفع ملف الإدارة كما هو، واختر مدرستك، وتحصل على تقرير التحليل وتقرير المعلم والخطط العلاجية والإثرائية وأوراق العمل ونموذج الأسئلة جاهزة للطباعة.</p>
     <div class="feats"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> مقارنة بمتوسط الإدارة</span><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> تقرير لكل معلم</span><span><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> خطط علاجية وإثرائية</span><span><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13l2 2 4-4"/></svg> أوراق عمل ونموذج أسئلة</span><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> بياناتك داخل جهازك</span></div>
   </div>
+  <div class="resume hide noprint" id="resume"></div>
   <div class="card">
     <h2><span class="n">١</span> بيانات المدرسة والقياس</h2><p class="sub">تظهر في ترويسة كل التقارير، وتُعبّأ تلقائيًا من ملف الإدارة.</p>
     <div class="grid" id="settings"></div>
@@ -386,7 +390,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
 
 <!-- ============ ANALYSIS VIEW ============ -->
 <section class="view hide" id="v-dash">
-  <div class="card dhead"><div id="dHead"></div><label class="muted" style="display:flex;gap:8px;align-items:center">الفصل:<select id="dClass" class="dsel"></select></label></div>
+  <div class="card dhead"><div id="dHead"></div><div class="row"><label class="muted" style="display:flex;gap:8px;align-items:center">الفصل:<select id="dClass" class="dsel"></select></label><button class="btn sec" onclick="newAnalysis()"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> تحليل مدرسة جديدة</button></div></div>
   <div class="kgrid" id="dKpi"></div>
   <div class="dgrid"><div class="card" id="dCmp"></div><div><div class="card" id="dOut"></div><div class="card" id="dStu"></div></div></div>
 </section>
@@ -441,7 +445,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ١.٩ — ٨ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٠ — ٨ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -844,7 +848,7 @@ $('#clrBtn').onclick=()=>confirmBox('سيتم مسح كل البيانات وا�
 function enableTabs(){document.querySelectorAll('.tab').forEach(b=>{if(['dash','analysis','teacher','plans'].includes(b.dataset.v))b.disabled=!S.data})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function show(v){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hide',x.id!=='v-'+v));
-  if(v==='dash')renderDash();if(v==='analysis')renderAnalysis();if(v==='teacher')renderTeacher();if(v==='plans')renderPlans();if(v==='cycles')renderCycles();window.scrollTo(0,0);fitPages()}
+  if(v==='dash')renderDash();if(v==='data')renderResume();if(v==='analysis')renderAnalysis();if(v==='teacher')renderTeacher();if(v==='plans')renderPlans();if(v==='cycles')renderCycles();window.scrollTo(0,0);fitPages()}
 const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function doPrint(id){if(IS_IOS){makePDF(id);return} // الآيفون لا يطبع من التطبيق المثبّت: نُنشئ PDF ونفتح قائمة المشاركة (طباعة/حفظ)
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('printing',v.id===id));window.print()}
@@ -1444,6 +1448,18 @@ window.addEventListener('appinstalled',()=>{$('#instBtn').classList.add('hide');
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 
+/* ================= تحليل جديد / متابعة ================= */
+function renderResume(){const el=$('#resume');if(!S.data){el.classList.add('hide');return}
+  const c=S.cycles.find(x=>x.id===S.curCycle);
+  el.innerHTML=`<div><b>لديك تحليل محفوظ: ${esc(S.settings.school||'مدرسة')}</b><small>${esc(S.settings.measure)} | ${esc(S.settings.grade)} | ${ar(S.data.students.length)} طالبًا${c?' | حُفظ '+esc(c.saved):''}</small></div>
+  <div class="row"><button class="btn" onclick="show('dash')">متابعة التحليل</button><button class="btn sec" onclick="newAnalysis()">تحليل مدرسة جديدة</button></div>`;el.classList.remove('hide')}
+function newAnalysis(){confirmBox('بدء تحليل لمدرسة جديدة؟<br><span class="muted" style="font-size:13.5px">تُمسح بيانات المدرسة الحالية من الشاشة، وتبقى التحليلات السابقة في «الدورات» إن احتجتها. لحذفها نهائيًا استعمل «مسح كل البيانات».</span>',()=>{
+  S.data=null;S.curCycle=null;S.teachers={};['school','minNo','coord','principal','execDate'].forEach(k=>S.settings[k]='');
+  TABLES=[];ITEMS={};SCH='';save();$('#mapCard').classList.add('hide');$('#mapArea').innerHTML='';['#fileMsg','#applyMsg'].forEach(x=>$(x).innerHTML='');$('#fileIn').value='';
+  ['#aPages','#tPages','#pPages'].forEach(x=>$(x).innerHTML='');renderSettings();enableTabs();renderResume();show('data');
+  setTimeout(()=>$('#drop').scrollIntoView({behavior:'smooth',block:'center'}),100)})}
+$('#mYes').textContent='تأكيد';
+
 /* ================= عداد المستفيدين ================= */
 const CNS='falkalil-meyari';
 let jpN=0;
@@ -1467,7 +1483,7 @@ function initCounters(){
 function countRun(){if(location.protocol.startsWith('http'))hit('analyses',true).then(n=>$('#cRuns').textContent=fmtN(n)).catch(()=>{})}
 
 /* ================= init ================= */
-initCounters();load();renderSettings();enableTabs();if(typeof ITEMS!=='undefined'&&S.data&&S.data.items)ITEMS=S.data.items;
+initCounters();load();renderSettings();enableTabs();renderResume();if(typeof ITEMS!=='undefined'&&S.data&&S.data.items)ITEMS=S.data.items;
 </script>
 </body>
 </html>
