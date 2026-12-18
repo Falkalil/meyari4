@@ -446,7 +446,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.١ — ٨ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٢ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -618,6 +618,7 @@ async function readFiles(files){
 }
 
 function buildTable(rows,merges,fname,sname){
+  if(rows&&rows.slice(0,40).some(isSchoolsHead))return buildSchoolsFile(rows,fname,sname);
   if(!rows||rows.length<2)return null;
   // fill merged cells horizontally (for 2-row headers)
   merges.forEach(m=>{if(m.s.r<15){const v=(rows[m.s.r]||[])[m.s.c];for(let r=m.s.r;r<=m.e.r;r++)for(let c=m.s.c;c<=m.e.c;c++){rows[r]=rows[r]||[];if(rows[r][c]==null)rows[r][c]=v}}});
@@ -675,7 +676,7 @@ function autoMap(col,data,sname='',fname=''){
 function renderMap(){
   $('#mapCard').classList.remove('hide');
   const subjOpts=[...new Set(SUBJ.map(s=>s.k).concat(TABLES.flatMap(t=>t.cols.map(c=>c.subj)).filter(Boolean)))];
-  $('#mapArea').innerHTML=TABLES.map((t,ti)=>t.forms?formsBlock(t,ti):`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
+  $('#mapArea').innerHTML=TABLES.map((t,ti)=>t.forms?formsBlock(t,ti):t.schoolsFile?schoolsFileBlock(t,ti):`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
     <label class="muted" style="font-size:13px"><input type="checkbox" data-skip="${ti}" ${t.skip?'checked':''}> تجاهل هذه الورقة</label></div>
     <div class="scroll"><table class="map"><tr><th>العمود في الملف</th><th>أمثلة</th><th>نوعه</th><th>المادة</th><th>المجال</th><th>الدرجة العظمى</th></tr>
     ${t.cols.map((c,ci)=>`<tr><td><b>${esc(c.label)}</b></td><td class="samp">${esc(c.samples.join(' · '))}</td>
@@ -685,7 +686,7 @@ function renderMap(){
     <td>${c.role==='subject'||c.role==='domain'?`<input type="number" step="any" style="max-width:90px" data-t="${ti}" data-c="${ci}" data-f="max" value="${c.max}">`:''}</td></tr>`).join('')}
     </table></div></div>`).join('')+`<datalist id="subjList">${subjOpts.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
   $('#mapArea').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const c=TABLES[el.dataset.t].cols[el.dataset.c];c[el.dataset.f]=el.dataset.f==='max'?parseFloat(el.value)||100:el.value;if(el.dataset.f==='role')renderMap();else renderItems()});
-  bindForms();
+  bindForms();bindSchoolsFile();
   $('#mapArea').querySelectorAll('[data-skip]').forEach(el=>el.onchange=()=>{TABLES[el.dataset.skip].skip=el.checked});
   renderItems();renderSchools();
 }
@@ -721,17 +722,18 @@ function renderItems(){
 }
 
 $('#applyBtn').onclick=()=>{
-  try{const d=buildData();if(!d.students.length)throw new Error('لم يُعثر على طلاب. تأكد من تحديد عمود اسم الطالب.');if(!d.subjects.length)throw new Error('لم تُحدَّد أي أعمدة درجات (مادة أو مجال).');
+  try{const d=buildData();if(!d.students.length&&!d.agg)throw new Error('لم يُعثر على طلاب. تأكد من تحديد عمود اسم الطالب.');if(!d.subjects.length)throw new Error('لم تُحدَّد أي أعمدة درجات (مادة أو مجال).');
     if(PDFREF){if(!d.ref)d.ref=pdfRefFor(PDFREF.admin,d.subjects);d.refK=pdfRefFor(PDFREF.min,d.subjects)}
     S.data=d;S.data.items=ITEMS;const label=S.settings.measure+' · '+S.settings.grade;
     const cyc={id:Date.now(),label,measure:S.settings.measure,grade:S.settings.grade,saved:hijri(new Date()),settings:{...S.settings},data:d};
     S.cycles=S.cycles.filter(c=>!(c.measure===cyc.measure&&c.grade===cyc.grade&&c.settings.year===cyc.settings.year));S.cycles.push(cyc);S.curCycle=cyc.id;save();
-    toast(`✓ تم اعتماد ${ar(d.students.length)} طالبًا في ${ar(d.subjects.length)} مادة. انتقل إلى تقرير التحليل.`,'ok','#applyMsg');
+    toast(d.agg?`✓ تم اعتماد نتائج ${esc(S.settings.school)} (${ar(d.agg.n)} مختبرًا) من ملف المدارس.`:`✓ تم اعتماد ${ar(d.students.length)} طالبًا في ${ar(d.subjects.length)} مادة. انتقل إلى تقرير التحليل.`,'ok','#applyMsg');
     enableTabs();renderSettings();show('dash');countRun();
   }catch(e){toast(esc(e.message),'err','#applyMsg')}
 };
 
 function buildData(){
+  {const t=TABLES.find(x=>x.schoolsFile&&!x.skip);if(t)return buildAggData(t)}
   const studs=new Map();const subjMap=new Map();
   const getSubj=n=>{if(!subjMap.has(n))subjMap.set(n,new Set());return subjMap.get(n)};
   TABLES.filter(t=>!t.skip).map(t=>t.forms?formsToTable(t):t).forEach(t=>{
@@ -890,6 +892,98 @@ function pdfRefFor(o,subjects){if(!o)return null;const ref={partial:true,subj:{}
   if(ref.avg==null){const a=Object.values(ref.subj).map(x=>x.avg);if(a.length)ref.avg=mean(a)}
   return ref}
 
+/* ================= ملف المدارس (متوسطات على مستوى المدرسة دون الطلاب) ================= */
+function isSchoolsHead(row){const H=(row||[]).map(norm);return H.some(h=>/الرقم الوزاري/.test(h))&&H.some(h=>/عدد المختبرين/.test(h))&&H.some(h=>/^(اسم )?المدرسه$/.test(h))&&!H.some(h=>/اسم الطالب/.test(h))}
+function labelMap(l){const col={c:0,h:String(l||''),p:''};autoMap(col,[[50]]);const n=norm(l);
+  if(/النسبه الاجماليه|^الاجماليه/.test(n))return {t:'total'};if(/عدد المختبرين/.test(n))return {t:'n'};
+  if(col.role==='subject')return {t:'subj',s:col.subj};if(col.role==='domain')return {t:'dom',s:col.subj,d:col.dom};return null}
+function rowVals(head,row){const o={subj:{},dom:{}};head.forEach((h,c)=>{const m=labelMap(h),v=toNum(row[c]);if(!m||v==null)return;
+  if(m.t==='total')o.total=v;else if(m.t==='n')o.n=v;else if(m.t==='subj')o.subj[m.s]=v;else o.dom[m.s+'|'+m.d]=v});return o}
+function buildSchoolsFile(rows,fname,sname){
+  const hi=rows.findIndex(isSchoolsHead);if(hi<0)return null;const head=rows[hi].map(x=>String(x??'').trim());const H=head.map(norm);
+  const ci=re=>H.findIndex(h=>re.test(h));const cN=ci(/^(اسم )?المدرسه$/),cNo=ci(/الرقم الوزاري/),cG=ci(/^الجنس$/),cGr=ci(/^الصف$/),cA=ci(/سلطه/);
+  const schools=rows.slice(hi+1).filter(r=>r&&r[cN]!=null&&String(r[cN]).trim()).map(r=>({name:String(r[cN]).trim(),no:String(r[cNo]??'').trim(),gender:cG>=0?String(r[cG]??'').trim():'',grade:cGr>=0?String(r[cGr]??'').trim():'',auth:cA>=0?String(r[cA]??'').trim():'',v:rowVals(head,r)})).filter(s=>s.v.total!=null||Object.keys(s.v.subj).length);
+  // كتل الملخص: الإدارة والمملكة (لكل جنس)
+  const blocks={admin:{},min:{}};let hdr=null,kind=null;
+  rows.slice(0,hi).forEach(r=>{if(!r)return;const f=norm(r[0]);
+    if(/مستوي الاداره|مستوى الاداره/.test(f)){kind='admin';return}if(/مستوي المملكه|مستوى المملكه/.test(f)){kind='min';return}
+    if(r.some(x=>/نسبه الرياضيات|نسبه العلوم/.test(norm(x)))){hdr=r.map(x=>String(x??'').trim());return}
+    if(!hdr)return;const k=/^المملكه/.test(f)?'min':(kind||'admin');const g=norm(r[1])||'الكل';const vals=rowVals(hdr,r);if(vals.total!=null||Object.keys(vals.subj).length)blocks[k][g]=vals});
+  const subjMap={};schools.forEach(s=>Object.keys(s.v.dom).forEach(k=>{const [sj,d]=k.split('|');(subjMap[sj]=subjMap[sj]||new Set()).add(d)}));
+  Object.keys(schools[0]?schools[0].v.subj:{}).forEach(sj=>subjMap[sj]=subjMap[sj]||new Set());
+  return {fname,sname,cols:[],rows:schools,schoolsFile:{schools,blocks,subjects:Object.entries(subjMap).map(([name,d])=>({name,domains:[...d]}))}};
+}
+let AGGSEL='';
+function schoolsFileBlock(t,ti){const F=t.schoolsFile,L=F.schools;const lat=v=>String(v??'').replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/\s/g,'');
+  if(!AGGSEL){const m=L.findIndex(x=>x.no&&lat(x.no)===lat(S.settings.minNo));if(m>=0)AGGSEL=String(m)}
+  return `<div class="ok">📊 هذا «ملف المدارس»: متوسطات <b>${ar(L.length)}</b> مدرسة على مستوى الإدارة، مع متوسطات الإدارة${Object.keys(F.blocks.min).length?' والمملكة':''}، دون نتائج الطلاب الأفراد. اختر مدرستك لتحصل على تقرير المقارنة والخطط على مستوى المجالات وأوراق العمل ونموذج الأسئلة.</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"><label class="f">١) اختر المدرسة<select id="aggSel"><option value="">— اختر المدرسة —</option>${L.map((x,i)=>`<option value="${i}" ${String(i)===AGGSEL?'selected':''}>${esc(x.name)}${x.no?' — '+esc(ar(x.no)):''}${x.gender?' ('+esc(x.gender)+')':''}</option>`).join('')}</select></label>
+  <label class="f">٢) أو اكتب الرقم الوزاري<input id="aggNo" inputmode="numeric" placeholder="مثال: ٣١٥٠١" value="${AGGSEL&&L[AGGSEL].no?esc(ar(L[AGGSEL].no)):''}"></label></div><div id="aggPick" style="margin-top:8px"></div>`}
+function bindSchoolsFile(){const t=TABLES.find(x=>x.schoolsFile);if(!t||!$('#aggSel'))return;const L=t.schoolsFile.schools;const lat=v=>String(v??'').replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/\s/g,'');
+  const show=()=>{const c=L[AGGSEL];$('#aggPick').innerHTML=c?`<div class="ok">✓ ${esc(c.name)}${c.no?' — '+esc(ar(c.no)):''} ${c.gender?'('+esc(c.gender)+')':''} — ${ar(c.v.n||0)} مختبرًا، النسبة الإجمالية ${pc(c.v.total)}</div>`:''};
+  $('#aggSel').onchange=e=>{AGGSEL=e.target.value;const c=L[AGGSEL];$('#aggNo').value=c&&c.no?ar(c.no):'';show()};
+  $('#aggNo').oninput=e=>{const v=lat(e.target.value);const ms=L.map((x,i)=>[x,i]).filter(([x])=>v&&lat(x.no)===v);
+    if(ms.length){AGGSEL=String(ms[0][1]);$('#aggSel').value=AGGSEL;show();if(ms.length>1)$('#aggPick').insertAdjacentHTML('beforeend','<div class="note">لهذا الرقم أكثر من سجل (بنين وبنات). اختر المطلوب من القائمة.</div>')}else{AGGSEL='';$('#aggSel').value='';$('#aggPick').innerHTML=v.length>=4?'<div class="err">لا توجد مدرسة بهذا الرقم الوزاري في الملف.</div>':''}};show()}
+function buildAggData(t){const F=t.schoolsFile;if(AGGSEL==='')throw new Error('اختر مدرستك من القائمة أولًا.');const me=F.schools[+AGGSEL];
+  const g=me.gender||'الكل';const same=F.schools.filter(x=>(x.gender||'')===(me.gender||''));
+  const rankBy=f=>{const v=same.map(x=>[x,f(x)]).filter(a=>a[1]!=null).sort((a,b)=>b[1]-a[1]);const i=v.findIndex(a=>a[0]===me);return {r:i+1,of:v.length}};
+  const mk=o=>o?{partial:true,agg:true,avg:o.total,n:o.n,subj:Object.fromEntries(Object.entries(o.subj).map(([k,v])=>[k,{avg:v}])),dom:Object.fromEntries(Object.entries(o.dom).map(([k,v])=>[k,{avg:v}]))}:null;
+  const ref=mk(F.blocks.admin[norm(g)]||F.blocks.admin[g]||F.blocks.admin['الكل']);const refK=mk(F.blocks.min[norm(g)]||F.blocks.min[g]||F.blocks.min['الكل']);
+  if(ref){ref.rank=rankBy(x=>x.v.total);ref.schools=same.length;F.subjects.forEach(sj=>{if(ref.subj[sj.name])ref.subj[sj.name].rank=rankBy(x=>x.v.subj[sj.name])})}
+  Object.assign(S.settings,{school:me.name,minNo:ar(me.no)});if(me.gender)S.settings.gender=me.gender;
+  if(me.grade){const gg=['الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي','الثاني المتوسط','الثالث المتوسط'].find(x=>x===me.grade);if(gg)S.settings.grade=gg}
+  return {subjects:F.subjects,students:[],classes:[],agg:{n:me.v.n||0,total:me.v.total,subj:me.v.subj,dom:me.v.dom,gender:me.gender,auth:me.auth},ref,refK,items:{}}}
+// بنية إحصائية من المتوسطات فقط
+function aggStats(subjects){const A=S.data.agg;const R={n:A.n,subj:{},dom:[],takers:[],totals:[],avg:A.total,lvc:[0,0,0,0,0],sorted:[],agg:true};
+  subjects.forEach(sj=>{const doms=sj.domains.map(d=>({d,s:sj.name,avg:A.dom[sj.name+'|'+d]??null,ct:[0,0,0],n:A.n}));R.subj[sj.name]={name:sj.name,part:[],n:A.n,absent:0,avg:A.subj[sj.name]??null,ct:[0,0,0],lvc:[0,0,0,0,0],doms};R.dom.push(...doms)});return R}
+const aggRefDom=(R,d)=>R&&(R.dom[d.s+'|'+d.d]||{}).avg;
+// أولويات المجالات: دون ٧٥٪ أو دون متوسط الإدارة
+function aggWeak(x){const REF=S.data.ref;let w=x.doms.filter(d=>d.avg!=null&&(d.avg<75||(aggRefDom(REF,d)!=null&&d.avg<aggRefDom(REF,d)))).sort((a,b)=>(a.avg-(aggRefDom(REF,a)??a.avg))-(b.avg-(aggRefDom(REF,b)??b.avg)));
+  if(!w.length)w=x.doms.filter(d=>d.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,1);return w}
+const aggNote=`<div class="note" style="font-size:9pt">هذا التقرير مبني على «ملف المدارس» الذي يتضمن متوسطات المدرسة فقط. لقوائم الطلاب وتصنيفهم ارفع ملف نتائج المدرسة التفصيلي.</div>`;
+function aggCmpTable(subs,R){const REF=S.data.ref,RK=S.data.refK;const row=(lab,a,r,k,extra='')=>`<tr><td class="s"><b>${lab}</b></td><td class="${a!=null?LV[lvIdx(a)].h:''}"><b>${pc(a)}</b></td><td>${pc(r)}</td><td><b>${a!=null&&r!=null?chg(a-r):'—'}</b></td>${RK?`<td>${pc(k)}</td><td><b>${a!=null&&k!=null?chg(a-k):'—'}</b></td>`:''}<td>${extra}</td></tr>`;
+  const rk=x=>x&&x.r?`${ar(x.r)} من ${ar(x.of)}`:'—';
+  return `<table class="t"><tr><th>المؤشر</th><th>المدرسة</th><th>الإدارة</th><th>الفرق</th>${RK?'<th>المملكة</th><th>الفرق</th>':''}<th>الترتيب</th></tr>${row('النسبة الإجمالية',R.avg,REF&&REF.avg,RK&&RK.avg,rk(REF&&REF.rank))}${subs.map(sj=>row(esc(sj.name),R.subj[sj.name].avg,REF&&(REF.subj[sj.name]||{}).avg,RK&&(RK.subj[sj.name]||{}).avg,rk(REF&&REF.subj[sj.name]&&REF.subj[sj.name].rank))).join('')}${R.dom.filter(d=>d.avg!=null).map(d=>row('مجال '+esc(d.d),d.avg,aggRefDom(REF,d),aggRefDom(RK,d))).join('')}</table>`}
+function aggAnalysis(){const st=S.settings,subs=S.data.subjects,R=aggStats(subs),REF=S.data.ref,RK=S.data.refK,K='تقرير المقارنة';const L=R.avg!=null?lv(R.avg):LV[4];
+  page(K,`<div class="cover"><div class="ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></div>
+   <span class="tag">الاختبارات المعيارية — ${esc(st.measure)}</span><h1>تقرير مقارنة نتائج المدرسة</h1><div class="muted">${esc(st.grade)} — ${esc(subs.map(s=>s.name).join(' و'))}</div>
+   <h2>${esc(st.school)}</h2><div class="muted">${st.minNo?'الرقم الوزاري '+esc(st.minNo)+' · ':''}${esc(st.gender)}${S.data.agg.auth?' · '+esc(S.data.agg.auth):''}</div>
+   <table class="kv" style="margin-top:26px"><tr><td class="k">العام الدراسي</td><td>${esc(st.year)}</td><td class="k">الفصل الدراسي</td><td>${esc(st.term)}</td></tr><tr><td class="k">عدد المختبرين</td><td>${ar(S.data.agg.n)}</td><td class="k">ترتيب المدرسة</td><td>${REF&&REF.rank&&REF.rank.r?ar(REF.rank.r)+' من '+ar(REF.rank.of)+' مدرسة ('+esc(st.gender)+')':'—'}</td></tr><tr><td class="k">تاريخ الإعداد</td><td>${hijri(new Date())}</td><td class="k">المصدر</td><td>ملف المدارس — ${esc(st.admin||'الإدارة')}</td></tr></table>
+   <div class="lvlscale"><div class="big"><span style="font-size:9pt">النسبة الإجمالية</span><b>${pc(R.avg)}</b><span>${L.n}</span></div><div><div style="font-size:9.5pt;color:var(--navy);font-weight:700">موقع المدرسة على مستويات الأداء</div><div class="track"><div style="width:${R.avg||0}%"></div></div>
+   <div class="scale5">${[...LV].reverse().map(l=>`<div style="background:${l.bg}" class="${l===L?'cur':''}"><b>${l.n}</b><br>${l.rng}</div>`).join('')}</div></div></div></div>${sign(['منسق الاختبارات',st.coord],['مدير المدرسة',st.principal])}`);
+  let b=`<div class="ptitle"><h1>تقرير المقارنة</h1><p>${esc(st.measure)}، ${esc(st.grade)}</p></div>`;
+  b+=sec('أولًا','المؤشرات الرئيسة',`<div class="kpis" style="grid-template-columns:repeat(${Math.min(6,subs.length+3)},1fr)"><div class="kpi"><div class="lb">النسبة الإجمالية</div><div class="v">${pc(R.avg)}</div>${REF?`<div class="sm">الإدارة ${pc(REF.avg)}</div>`:''}</div>${subs.map(sj=>`<div class="kpi"><div class="lb">${esc(sj.name)}</div><div class="v">${pc(R.subj[sj.name].avg)}</div>${REF?`<div class="sm">الإدارة ${pc((REF.subj[sj.name]||{}).avg)}</div>`:''}</div>`).join('')}<div class="kpi"><div class="lb">عدد المختبرين</div><div class="v">${ar(S.data.agg.n)}</div></div><div class="kpi"><div class="lb">الترتيب</div><div class="v">${REF&&REF.rank&&REF.rank.r?ar(REF.rank.r):'—'}</div><div class="sm">${REF&&REF.rank?'من '+ar(REF.rank.of)+' مدرسة':''}</div></div></div>`,'المستوى: '+L.n);
+  b+=sec('ثانيًا','المقارنة بالإدارة'+(RK?' والمملكة':''),aggCmpTable(subs,R),REF?'الإدارة '+pc(REF.avg)+(RK?' · المملكة '+pc(RK.avg):''):'');
+  const doms=R.dom.filter(d=>d.avg!=null);
+  b+=sec('ثالثًا','المجالات',`<div class="dombars">${doms.map(d=>{const c=LV[lvIdx(d.avg)].col,r=aggRefDom(REF,d);return `<div class="dom"><div class="nm">${esc(d.d)}</div><div class="sj">${esc(d.s)}${r!=null?' · الإدارة '+pc(r):''}</div><div class="tr"><div style="width:${d.avg}%;background:${c}"></div></div><div class="pv" style="color:${c}">${pc(d.avg)} ${r!=null?`<span style="font-size:9pt">${chg(d.avg-r)}</span>`:''}</div></div>`}).join('')}</div>`);
+  page(K,b+aggNote);
+  const strong=doms.filter(d=>{const r=aggRefDom(REF,d);return d.avg>=75&&(r==null||d.avg>=r)}).sort((a,b)=>b.avg-a.avg);const weak=subs.flatMap(sj=>aggWeak(R.subj[sj.name]));
+  b=sec('رابعًا','نقاط القوة',strong.length?`<ul>${strong.map(d=>`<li>مجال «${esc(d.d)}» (${esc(d.s)}): ${pc(d.avg)}${aggRefDom(REF,d)!=null?'، أعلى من الإدارة بـ '+f1(d.avg-aggRefDom(REF,d))+' نقطة':''}</li>`).join('')}</ul>`:'<div class="muted">لا توجد مجالات أعلى من متوسط الإدارة.</div>');
+  b+=sec('خامسًا','أولويات التحسين',`<table class="t"><tr><th>المجال</th><th>المادة</th><th>المدرسة</th><th>الإدارة</th><th>الفجوة</th><th>الممارسات المقترحة</th></tr>${weak.map(d=>{const r=aggRefDom(REF,d);return `<tr><td class="s"><b>${esc(d.d)}</b></td><td>${esc(d.s)}</td><td class="${LV[lvIdx(d.avg)].h}">${pc(d.avg)}</td><td>${pc(r)}</td><td><b>${r!=null?chg(d.avg-r):'—'}</b></td><td class="s" style="font-size:8.6pt">${practFor(d.d)}</td></tr>`}).join('')}</table>`);
+  const nd=st.nextDate?` حتى القياس القادم (${esc(st.nextDate)})`:` حتى ${esc(phase().next)}`;
+  const rec=[weak.length?`توجيه المعالجة إلى ${weak.map(d=>'«'+esc(d.d)+'»').join(' و')}${nd}، باستعمال أوراق العمل ونموذج الأسئلة الموزعة حسب أولوية المجالات.`:'المحافظة على المستوى الحالي بمهام إثرائية.',
+    REF&&REF.avg!=null&&R.avg<REF.avg?`سد الفجوة مع متوسط الإدارة (${f1(REF.avg-R.avg)} نقطة) بمتابعة أسبوعية لمؤشرات المجالات الأضعف.`:'البناء على تفوق المدرسة على متوسط الإدارة ونشر الممارسات الناجحة بين المعلمين.',
+    'تحليل نتائج الطلاب الأفراد من ملف نتائج المدرسة التفصيلي لتحديد الطلبة المحتاجين للدعم وتوزيعهم على مجموعات المعالجة.',
+    'تبادل الخبرات مع المدارس الأعلى أداءً في الإدارة عبر مجتمعات التعلم المهنية والزيارات التبادلية.'];
+  b+=sec('سادسًا','التوصيات',`<table class="t"><tr><th style="width:6%">م</th><th>التوصية</th></tr>${rec.map((r,i)=>`<tr><td>${ar(i+1)}</td><td class="s">${r}</td></tr>`).join('')}</table>`);
+  page(K,b+sign(['منسق الاختبارات',st.coord],['مدير المدرسة',st.principal]));
+  flush($('#aPages'))}
+function aggTeacher(sj){const st=S.settings,K='تقرير المعلم',R=aggStats([sj]),x=R.subj[sj.name],REF=S.data.ref,RK=S.data.refK,teacher=S.teachers[sj.name]||'';
+  let b=`<div class="ptitle"><h1>تقرير المعلم</h1><p>${esc(st.measure)}، ${esc(st.grade)}</p></div>`;
+  b+=sec('أولًا','البيانات الأولية',`<table class="kv"><tr><td class="k">المعلم</td><td>${esc(teacher||'—')}</td><td class="k">المادة</td><td>${esc(sj.name)}</td></tr><tr><td class="k">الصف</td><td>${esc(st.grade)}</td><td class="k">عدد المختبرين</td><td>${ar(S.data.agg.n)}</td></tr></table>`);
+  b+=sec('ثانيًا','نتيجة المادة والمقارنة',aggCmpTable([sj],R).replace(/<tr><td class="s"><b>النسبة الإجمالية<\/b>.*?<\/tr>/,''));
+  const weak=aggWeak(x);
+  b+=sec('ثالثًا','المعالجات والتحديات',`<table class="t"><tr><th style="width:22%">المجال</th><th style="width:30%">الممارسة</th><th style="width:20%">التحدي</th><th>معالجة التحدي</th></tr>${weak.map(d=>{const r=aggRefDom(REF,d);return `<tr><td class="s"><b>${esc(d.d)}</b><br><span class="muted" style="font-size:8pt">${esc(DOMDESC[d.d]||'')}</span><br><b>${pc(d.avg)}</b></td><td class="s" style="font-size:8.6pt">${practFor(d.d)}</td><td class="s">${r!=null&&d.avg<r?`سد الفجوة مع متوسط الإدارة (${f1(r-d.avg)} نقطة)`:'رفع المتوسط إلى «متمكن» فأعلى'}</td><td class="s" style="font-size:8.6pt">تشخيص الطلبة في المجال بأوراق العمل ونموذج الأسئلة، ثم مجموعات معالجة بحسب الفئة، ومتابعة أسبوعية.</td></tr>`}).join('')}</table>`);
+  b+=sec('رابعًا','التوصيات',`<table class="t"><tr><th style="width:6%">م</th><th>التوصية</th></tr>${[`توجيه المعالجة إلى ${weak.map(d=>'«'+esc(d.d)+'»').join(' و')} حتى ${esc(st.nextDate||phase().next)}.`,'تطبيق نموذج الأسئلة لتشخيص الطلبة أفرادًا وتحديد المحتاجين للدعم.','تبادل الخبرات مع معلمي المادة في المدارس الأعلى أداءً.'].map((r,i)=>`<tr><td>${ar(i+1)}</td><td class="s">${r}</td></tr>`).join('')}</table>`+aggNote);
+  page(K,b+sign(['المعلم',teacher],['مدير المدرسة',st.principal]))}
+function aggPlan(sj,enr){const st=S.settings,ph=phase(),K=enr?'الخطة الإثرائية':'الخطة العلاجية',R=aggStats([sj]),x=R.subj[sj.name],REF=S.data.ref;
+  const list=enr?x.doms.filter(d=>d.avg!=null&&!aggWeak(x).includes(d)):aggWeak(x);
+  let b=planHead(K,sj,'',`<tr><td class="k">عدد المختبرين</td><td>${ar(S.data.agg.n)}</td><td class="k">متوسط المادة</td><td>${pc(x.avg)}${REF&&REF.subj[sj.name]?' (الإدارة '+pc(REF.subj[sj.name].avg)+')':''}</td></tr>`);
+  b+=sec('ثانيًا','تشخيص المجالات',`<table class="t"><tr><th>المجال</th><th>المدرسة</th><th>الإدارة</th><th>الفجوة</th><th>الأولوية</th></tr>${x.doms.filter(d=>d.avg!=null).sort((a,b)=>a.avg-b.avg).map(d=>{const r=aggRefDom(REF,d),w=aggWeak(x).includes(d);return `<tr><td class="s"><b>${esc(d.d)}</b></td><td class="${LV[lvIdx(d.avg)].h}">${pc(d.avg)}</td><td>${pc(r)}</td><td>${r!=null?chg(d.avg-r):'—'}</td><td><span class="lvl" style="background:${w?'var(--l4)':'var(--l1)'}">${w?'علاج':'إثراء'}</span></td></tr>`}).join('')}</table>`);
+  b+=sec('ثالثًا',enr?'إجراءات الخطة الإثرائية':'إجراءات الخطة العلاجية',list.length?`<table class="t" style="font-size:8.8pt"><tr><th style="width:15%">المجال</th><th style="width:25%">${enr?'الأنشطة الإثرائية':'الأهداف'}</th>${enr?'':'<th style="width:32%">الاستراتيجيات والأنشطة</th>'}<th style="width:16%">الوسائل</th><th>التقويم</th></tr>${list.map(d=>{const P=dplan(d.d);return `<tr><td class="s"><b>${esc(d.d)}</b><br>${pc(d.avg)}</td><td class="s">${(enr?P.enr:P.obj).map(o=>'• '+esc(o)).join('<br>')}</td>${enr?'':`<td class="s">${P.rem.map(o=>'• '+esc(o)).join('<br>')}</td>`}<td class="s">${esc(P.res)}</td><td class="s">${enr?'منتج أو عرض قصير':'نموذج الأسئلة وأوراق العمل'}</td></tr>`}).join('')}</table>`:'<div class="muted">لا توجد مجالات في هذه الفئة.</div>');
+  b+=sec('رابعًا','آلية التنفيذ',`<table class="kv"><tr><td class="k">الزمن</td><td>${esc(st.planPeriod||ph.per||'—')}</td></tr><tr><td class="k">تحديد الطلبة</td><td>تطبيق نموذج الأسئلة وأوراق العمل لتشخيص الطلبة أفرادًا، أو رفع ملف نتائج المدرسة التفصيلي، ثم توزيعهم على مجموعات</td></tr><tr><td class="k">المتابعة</td><td>إعادة القياس في ${esc(st.nextDate||ph.next)}</td></tr></table>`+aggNote);
+  page(K,b+sign(['معلم المادة',S.teachers[sj.name]],['مدير المدرسة',st.principal]))}
+
 /* ================= template & demo ================= */
 $('#tplBtn').onclick=()=>{if(typeof XLSX==='undefined')return toast('قارئ Excel غير متوفر');
   const ws=XLSX.utils.aoa_to_sheet([['اسم الطالب','الفصل','العلوم','علم الأحياء','العلوم الفيزيائية','علوم الأرض','الرياضيات','الأعداد','القياس والهندسة'],['طالب ١','١',0.8,0.82,0.78,0.8,0.76,0.72,0.86]]);
@@ -951,6 +1045,7 @@ window.addEventListener('beforeprint',()=>document.querySelectorAll('.pagewrap')
 
 /* ================= stats ================= */
 function stats(students,subjects){
+  if(!students.length&&S.data&&S.data.agg)return aggStats(subjects);
   const R={n:students.length,subj:{},dom:[]};
   const takers=students.filter(s=>!s.absAll&&s.total!=null);
   R.takers=takers;R.totals=takers.map(s=>s.total);R.avg=mean(R.totals);
@@ -993,6 +1088,7 @@ function fillSelect(el,opts,val){el.innerHTML=opts.map(([v,l])=>`<option value="
 function prevOpts(){return [['','— بدون —']].concat(S.cycles.filter(c=>c.id!==S.curCycle).map(c=>[c.id,c.label+' ('+c.settings.year+')']))}
 function renderAnalysis(){
   if(!S.data)return;
+  if(S.data.agg){fillSelect($('#aClass'),[['','كل الفصول']],'');fillSelect($('#aPrev'),[['','— بدون —']],'');PG=[];aggAnalysis();return}
   const aC=$('#aClass'),aP=$('#aPrev');const cv=aC.value,pv=aP.value;
   fillSelect(aC,[['','كل الفصول']].concat(S.data.classes.map(c=>[c,'فصل '+c])),cv);fillSelect(aP,prevOpts(),pv);
   aC.onchange=aP.onchange=renderAnalysis;
@@ -1089,15 +1185,16 @@ function renderDash(){
   const dC=$('#dClass');const cv=dC.value;fillSelect(dC,[['','كل الفصول']].concat(S.data.classes.map(c=>[c,'فصل '+c])),cv);dC.onchange=renderDash;
   const cls=dC.value,st=S.settings,subs=S.data.subjects,studs=curStudents(cls),R=stats(studs,subs),REF=cls?null:S.data.ref,RK=cls?null:S.data.refK;
   const L=R.avg!=null?lv(R.avg):LV[4],top2=R.lvc[0]+R.lvc[1],need=R.takers.filter(s=>s.total<50).length;
-  $('#dHead').innerHTML=`<div><h2 style="margin:0">${esc(st.school||'المدرسة')}</h2><p class="sub" style="margin:2px 0 0">${esc(st.measure)} | ${esc(st.grade)}${cls?' | فصل '+esc(cls):''} | ${ar(R.takers.length)} ${R.takers.length>10?'طالبًا':'طلاب'}</p></div>`;
+  $('#dHead').innerHTML=`<div><h2 style="margin:0">${esc(st.school||'المدرسة')}</h2><p class="sub" style="margin:2px 0 0">${esc(st.measure)} | ${esc(st.grade)}${cls?' | فصل '+esc(cls):''} | ${R.agg?ar(R.n)+' مختبرًا · ملف المدارس':ar(R.takers.length)+' '+(R.takers.length>10?'طالبًا':'طلاب')}</p></div>`;
   // بطاقات المؤشرات
   const kc=(t,v,sub,extra='',cls2='')=>`<div class="kc ${cls2}"><div class="kt">${t}</div><div class="kv">${v}</div><div class="ks">${sub}</div>${extra}</div>`;
   let k=`<div class="kc main" style="--c:${L.col}"><div class="kt">النسبة الإجمالية للمدرسة</div><div class="kv">${pc(R.avg)} <span class="lvp">${L.n}</span></div>
     <div class="ks">${REF&&REF.avg!=null?`${sgn(R.avg-REF.avg)} عن الإدارة (${pc(REF.avg)})`:'—'}${RK&&RK.avg!=null?`<br>${sgn(R.avg-RK.avg)} عن الوزارة (${pc(RK.avg)})`:''}</div>${REF&&REF.rank&&REF.rank.r?`<div class="rk">الترتيب <b>${ar(REF.rank.r)}</b> من ${ar(REF.rank.of)} مدرسة</div>`:''}</div>`;
   subs.forEach(sj=>{const x=R.subj[sj.name],y=REF&&REF.subj[sj.name];const l=x.avg!=null?lv(x.avg):LV[4];
     k+=kc(esc(sj.name),pc(x.avg),`<span class="lvt" style="color:${l.col}">${l.n}</span> ${y&&y.avg!=null?sgn(x.avg-y.avg)+' عن الإدارة':''}`,`<div class="mini">${sbar(x.ct,0,CT.map(c=>c.col))}</div>`)});
-  k+=kc('ممتاز وجيد جدًا',ar(top2),`${pc(R.takers.length?top2/R.takers.length*100:null)} من الطلبة`);
-  k+=kc('يحتاجون دعمًا',ar(need),'إجمالي دون ٪٥٠','', need?'warn':'');
+  if(R.agg){k+=kc('عدد المختبرين',ar(R.n),esc(st.gender||''));k+=kc('ترتيب المدرسة',REF&&REF.rank&&REF.rank.r?ar(REF.rank.r):'—',REF&&REF.rank?'من '+ar(REF.rank.of)+' مدرسة':'')}
+  else{k+=kc('ممتاز وجيد جدًا',ar(top2),`${pc(R.takers.length?top2/R.takers.length*100:null)} من الطلبة`);
+  k+=kc('يحتاجون دعمًا',ar(need),'إجمالي دون ٪٥٠','', need?'warn':'')}
   $('#dKpi').innerHTML=k;
   // رسم المقارنة
   const bars=(rows)=>`<div class="cmp">${rows.map(r=>`<div class="cr"><div class="cl">${r.l}<small>${r.s||''}</small></div><div class="cb">
@@ -1105,7 +1202,7 @@ function renderDash(){
   const leg=`<div class="lg"><span><i class="sch"></i>المدرسة${cls?' (الفصل)':''}</span>${REF?'<span><i class="adm"></i>الإدارة</span>':''}${RK?'<span><i class="kng"></i>الوزارة</span>':''}</div>`;
   $('#dCmp').innerHTML=`<div class="dh"><h3>المقارنة بالإدارة${RK?' والوزارة':''} — المواد</h3>${leg}</div>`+bars([{l:'النسبة الإجمالية',a:R.avg,b:REF&&REF.avg,k:RK&&RK.avg}].concat(subs.map(sj=>({l:esc(sj.name),a:R.subj[sj.name].avg,b:REF&&REF.subj[sj.name]&&REF.subj[sj.name].avg,k:RK&&RK.subj[sj.name]&&RK.subj[sj.name].avg}))))+
     `<div class="dh" style="margin-top:18px"><h3>المجالات</h3>${leg}</div>`+bars(R.dom.filter(d=>d.avg!=null).map(d=>({l:esc(d.d),s:esc(d.s),a:d.avg,b:REF&&(REF.dom[d.s+'|'+d.d]||{}).avg,k:RK&&(RK.dom[d.s+'|'+d.d]||{}).avg})))+
-    `<div class="dh" style="margin-top:18px"><h3>مستويات الأداء</h3></div>${sbar(R.lvc,0,LV.map(l=>l.col))}${legLv(R.lvc)}`;
+    (R.agg?'':`<div class="dh" style="margin-top:18px"><h3>مستويات الأداء</h3></div>${sbar(R.lvc,0,LV.map(l=>l.col))}${legLv(R.lvc)}`);
   // المخرجات
   const row=(ic,col,t,sub,open,pdf)=>`<div class="orow"><span class="oic" style="background:${col}">${ic}</span><div class="ot"><b>${t}</b><small>${sub}</small></div><div class="ob"><button class="btn sec sm" onclick="${open}">فتح</button>${pdf?`<button class="btn sm" onclick="${pdf}">PDF</button>`:''}</div></div>`;
   const I=p=>`<svg class="i" viewBox="0 0 24 24" style="stroke:#fff">${p}</svg>`;
@@ -1113,17 +1210,17 @@ function renderDash(){
   const j=s=>JSON.stringify(s).replace(/"/g,'&quot;');
   let o=`<div class="og"><h3>التقارير</h3>`+row(icR,'var(--teal)','تقرير التحليل','الغلاف والمؤشرات والمجالات والمستويات وكشف النتائج والبطاقات الفردية',`goView('analysis',{aClass:${j(cls)}})`,`goView('analysis',{aClass:${j(cls)}},1)`);
   subs.forEach(sj=>{o+=row(icT,'var(--blue)','تقرير المعلم · '+esc(sj.name),`${esc(S.teachers[sj.name]||'المعلم')} — ${ar(R.subj[sj.name].n)} طالبًا، المتوسط ${pc(R.subj[sj.name].avg)}`,`goView('teacher',{tSubj:${j(sj.name)},tClass:${j(cls)}})`,`goView('teacher',{tSubj:${j(sj.name)},tClass:${j(cls)}},1)`)});
-  o+=row(icX,'#5b6f7a','كشف النتائج Excel','ترتيب الطلاب ونسبهم في كل مادة ومجال',`goView('analysis',{aClass:${j(cls)}});setTimeout(()=>$('#xlsOut').click(),200)`)+`</div>`;
+  if(!R.agg)o+=row(icX,'#5b6f7a','كشف النتائج Excel','ترتيب الطلاب ونسبهم في كل مادة ومجال',`goView('analysis',{aClass:${j(cls)}});setTimeout(()=>$('#xlsOut').click(),200)`)+`</div>`;
   o+=`<div class="og"><h3>الخطط</h3>`;
   subs.forEach(sj=>{const x=R.subj[sj.name];const tg=x.part.filter(s=>sj.domains.some(d=>{const v=s.s[sj.name].d[d];return v!=null&&v<75}));const wk=x.doms.filter(d=>d.avg!=null&&(d.avg<75||d.ct[2])).sort((a,b)=>a.avg-b.avg).map(d=>d.d);
-    o+=row(icP,'var(--orange)','خطة علاجية · '+esc(sj.name),tg.length?`${ar(tg.length)} طالبًا دون التمكن${wk.length?' في '+wk.slice(0,3).map(esc).join(' أو '):''}`:'لا يوجد طلبة دون التمكن',`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}})`,`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}},1)`)});
+    o+=row(icP,'var(--orange)','خطة علاجية · '+esc(sj.name),R.agg?'مجالات الأولوية: '+aggWeak(x).map(d=>esc(d.d)).join('، '):tg.length?`${ar(tg.length)} طالبًا دون التمكن${wk.length?' في '+wk.slice(0,3).map(esc).join(' أو '):''}`:'لا يوجد طلبة دون التمكن',`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}})`,`goView('plans',{pSubj:${j(sj.name)},pType:'rem',pClass:${j(cls)}},1)`)});
   const enrN=subs.map(sj=>R.subj[sj.name].part.filter(s=>s.s[sj.name].pct>=75).length);
-  o+=row(icE,'var(--green)','الخطة الإثرائية',subs.map((sj,i)=>`${esc(sj.name)}: ${ar(enrN[i])} متمكنًا`).join(' · '),`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}},1)`)+`</div>`;
+  o+=row(icE,'var(--green)','الخطة الإثرائية',R.agg?'أنشطة إثرائية لمجالات التفوق':subs.map((sj,i)=>`${esc(sj.name)}: ${ar(enrN[i])} متمكنًا`).join(' · '),`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'enr',pClass:${j(cls)}},1)`)+`</div>`;
   const stuWs=subs.reduce((a,sj)=>a+R.subj[sj.name].part.filter(s=>sj.domains.some(d=>{const v=s.s[sj.name].d[d];return v!=null&&v<75})).length,0);
   o+=`<div class="og"><h3>أوراق العمل والقياس</h3>`+row(icW,'#8a6fd1','أوراق العمل لكل مجال','ورقة علاجية وأخرى إثرائية لكل مجال مع مفتاح الإجابة',`goView('plans',{pSubj:'*',pType:'ws',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'ws',pClass:${j(cls)}},1)`)+
-    row(icW,'#b05fb8','أوراق عمل باسم كل طالب',`أوراق علاجية لـ ${ar(stuWs)} حالة، وإثرائية للمتمكنين`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}},1)`)+
+    (R.agg?'':row(icW,'#b05fb8','أوراق عمل باسم كل طالب',`أوراق علاجية لـ ${ar(stuWs)} حالة، وإثرائية للمتمكنين`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'wsStu',pClass:${j(cls)}},1)`))+
     row(icQ,'var(--navy)','نموذج أسئلة (قياس أثر الخطة)','أسئلة موزعة حسب أولوية المجالات مع ورقة الإجابة والمفتاح وسجل الرصد',`goView('plans',{pSubj:'*',pType:'quiz',pClass:${j(cls)}})`,`goView('plans',{pSubj:'*',pType:'quiz',pClass:${j(cls)}},1)`)+`</div>`;
-  $('#dOut').innerHTML=o;
+  $('#dOut').innerHTML=o;$('#dStu').classList.toggle('hide',!!R.agg);
   // الطلبة
   const sup=R.sorted.filter(s=>s.total<65).reverse(),top=R.sorted.slice(0,5);
   $('#dStu').innerHTML=`<div class="dh"><h3>الأعلى أداءً</h3></div><div class="chips2">${top.map(s=>`<span class="c ok2">${esc(s.name)} <b>${pc(s.total,0)}</b></span>`).join('')}</div>
@@ -1138,7 +1235,7 @@ function renderTeacher(){
   fillSelect(tC,[['','كل الفصول']].concat(S.data.classes.map(c=>[c,'فصل '+c])),cv);fillSelect(tP,prevOpts(),pv);
   tS.onchange=tC.onchange=tP.onchange=renderTeacher;
   const subs=tS.value==='*'?S.data.subjects:S.data.subjects.filter(s=>s.name===tS.value);
-  subs.forEach(sj=>teacherReport(sj,tC.value,prevMap(tP.value)));
+  subs.forEach(sj=>S.data.agg?aggTeacher(sj):teacherReport(sj,tC.value,prevMap(tP.value)));
   flush($('#tPages'));
 }
 function teacherReport(sj,cls,pm){
@@ -1193,6 +1290,8 @@ function renderPlans(){
   fillSelect(pC,[['','كل الفصول']].concat(S.data.classes.map(c=>[c,'فصل '+c])),cv);
   pS.onchange=pC.onchange=pT.onchange=pL.onchange=pK.onchange=renderPlans;
   const subs=pS.value==='*'?S.data.subjects:S.data.subjects.filter(s=>s.name===pS.value);
+  if(S.data.agg&&pT.value==='wsStu'){page('أوراق العمل','<div class="ptitle"><h1>أوراق عمل باسم كل طالب</h1></div>'+aggNote);flush($('#pPages'));return}
+  if(S.data.agg&&['rem','enr','both'].includes(pT.value)){subs.forEach(sj=>{if(pT.value!=='enr')aggPlan(sj,false);if(pT.value!=='rem')aggPlan(sj,true)});flush($('#pPages'));return}
   if(pT.value==='quiz'){renderQuiz(subs,pC.value,pK.checked,pL.checked);flush($('#pPages'));splitOverflow($('#pPages'));return}
   if(pT.value==='ws'||pT.value==='wsStu'){renderSheets(subs,pC.value,pT.value,pK.checked);flush($('#pPages'));splitOverflow($('#pPages'));return}
   subs.forEach(sj=>{if(pT.value!=='enr')remPlan(sj,pC.value,pL.checked);if(pT.value!=='rem')enrPlan(sj,pC.value)});
@@ -1448,7 +1547,7 @@ const QB=[
 const qBank=d=>QB.find(x=>x.re.test(norm(d)));
 function quizItems(sj,x){
   // توزيع الأسئلة حسب أولوية المجال في الخطة العلاجية
-  const doms=x.doms.filter(d=>d.avg!=null).map(d=>({...d,weak:d.avg<75||d.ct[2]>0})).sort((a,b)=>(b.weak-a.weak)||(a.avg-b.avg));
+  const doms=x.doms.filter(d=>d.avg!=null).map(d=>({...d,weak:d.avg<75||d.ct[2]>0||(S.data.agg&&aggWeak(x).some(w=>w.d===d.d))})).sort((a,b)=>(b.weak-a.weak)||(a.avg-b.avg));
   const alloc=[8,6,5,4];let wi=0;const out=[];
   doms.forEach(d=>{const B=qBank(d.d);if(!B)return;const n=d.weak?alloc[Math.min(wi++,alloc.length-1)]:3;
     B.q.slice(0,n).forEach((q,k)=>{const seed=(q[0].length*7+k*13)%4;const opts=[q[1],q[2],q[3],q[4]];const rot=opts.slice(seed).concat(opts.slice(0,seed));out.push({d:d.d,weak:d.weak,avg:d.avg,q:q[0],o:rot,a:rot.indexOf(q[1])})})});
