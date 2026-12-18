@@ -446,7 +446,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٢ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٣ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -638,12 +638,13 @@ function buildTable(rows,merges,fname,sname){
     if(sub.some(v=>DOMS.some(d=>d.re.test(norm(v))))){for(let c=0;c<width;c++){if(sub[c]){parent[c]=head[c];head[c]=sub[c]}}start=hr+2}
   }
   const data=rows.slice(start).filter(r=>r&&r.some(v=>v!=null&&String(v).trim()!==''));
+  const blocks=hr>3?parseBlocks(rows.slice(0,hr-1)):null;const genderC=head.findIndex(h=>norm(h)==='الجنس');
   const cols=head.map((h,c)=>({c,h,p:parent[c],label:(parent[c]&&parent[c]!==h?parent[c]+' / ':'')+(h||('عمود '+(c+1))),samples:data.slice(0,4).map(r=>r[c]).filter(v=>v!=null)}));
   cols.forEach(col=>autoMap(col,data,sname,fname));
   if(!cols.some(c=>c.role==='name')){ // احتياط: أول عمود نصي يشبه الأسماء
     const cand=cols.map(c=>{const v=data.map(r=>r[c.c]).filter(x=>x!=null&&typeof x==='string'&&toNum(x)==null);const w=v.length?mean(v.map(x=>x.trim().split(/\s+/).length)):0;return {c,ratio:data.length?v.length/data.length:0,w,uniq:new Set(v).size}}).filter(x=>x.ratio>.7&&x.w>=2&&x.uniq>data.length*.6).sort((a,b)=>b.w-a.w)[0];
     if(cand)cand.c.role='name'}
-  return {fname,sname,cols,rows:data};
+  return {fname,sname,cols,rows:data,blocks:blocks&&(Object.keys(blocks.admin).length||Object.keys(blocks.min).length)?blocks:null,genderC};
 }
 
 function autoMap(col,data,sname='',fname=''){
@@ -743,7 +744,7 @@ function buildData(){
     t.rows.forEach(r=>{
       const name=String(r[nameC.c]??'').trim();if(!name||/^(المجموع|الاجمالي|المتوسط)/.test(norm(name)))return;
       const id=idC?String(r[idC.c]??'').trim():'';const sk=schKey(r,scC,mnC);const k0=norm(name)+'|'+sk;const ex=studs.get(k0);const key=(ex&&ex.id&&id&&ex.id!==id&&/\d/.test(id)&&/\d/.test(ex.id))?k0+'|'+id:k0;
-      if(!studs.has(key))studs.set(key,{key,name,id,sch:sk,schName:scC?String(r[scC.c]??'').replace(/\*+/g,'').trim():'',schNo:mnC?String(r[mnC.c]??'').trim():'',cls:'',s:{}});
+      if(!studs.has(key))studs.set(key,{key,name,id,gender:t.genderC>=0?String(r[t.genderC]??'').trim():'',sch:sk,schName:scC?String(r[scC.c]??'').replace(/\*+/g,'').trim():'',schNo:mnC?String(r[mnC.c]??'').trim():'',cls:'',s:{}});
       const st=studs.get(key);if(clsC&&r[clsC.c]!=null&&String(r[clsC.c]).trim())st.cls=String(r[clsC.c]).trim();
       const rowSubj=sjC?String(r[sjC.c]??'').trim():'';
       t.cols.filter(c=>c.role==='subject'||c.role==='domain').forEach(c=>{
@@ -766,11 +767,12 @@ function buildData(){
     st.total=ps.length?mean(ps):null;st.absAll=!ps.length;});
   const schs=new Set(students.map(s=>s.sch));let ref=null,mine=[...students];
   if(schs.size>1){if(!SCH)throw new Error('الملف يضم أكثر من مدرسة: اختر مدرستك من القائمة أولًا.');
-    mine=students.filter(s=>s.sch===SCH);ref=buildRef(students,subjects,SCH);
+    mine=students.filter(s=>s.sch===SCH);const g0=(mine[0]||{}).gender;ref=buildRef(g0?students.filter(s=>s.gender===g0):students,subjects,SCH);
     const f=mine[0];if(f){if(f.schName)S.settings.school=f.schName;if(f.schNo)S.settings.minNo=ar(f.schNo)}}
   else if(students[0]&&students[0].schName&&!S.settings.school){S.settings.school=students[0].schName;if(students[0].schNo)S.settings.minNo=ar(students[0].schNo)}
   students.length=0;students.push(...mine);
-  return {subjects,students,ref,classes:[...new Set(students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}))};
+  let refK=null;{const TB=TABLES.find(t=>t.blocks&&!t.skip);if(TB){const g=(mine[0]||{}).gender;refK=mkRef(blockFor(TB.blocks.min,g));if(!ref)ref=mkRef(blockFor(TB.blocks.admin,g));if(g&&!S.settings.gender.includes(g))S.settings.gender=g}}
+  return {subjects,students,ref,refK,classes:[...new Set(students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}))};
 }
 
 /* ================= ملفات الاختبارات الإلكترونية (Microsoft/Google Forms) — درجة لكل سؤال ================= */
@@ -903,16 +905,20 @@ function buildSchoolsFile(rows,fname,sname){
   const hi=rows.findIndex(isSchoolsHead);if(hi<0)return null;const head=rows[hi].map(x=>String(x??'').trim());const H=head.map(norm);
   const ci=re=>H.findIndex(h=>re.test(h));const cN=ci(/^(اسم )?المدرسه$/),cNo=ci(/الرقم الوزاري/),cG=ci(/^الجنس$/),cGr=ci(/^الصف$/),cA=ci(/سلطه/);
   const schools=rows.slice(hi+1).filter(r=>r&&r[cN]!=null&&String(r[cN]).trim()).map(r=>({name:String(r[cN]).trim(),no:String(r[cNo]??'').trim(),gender:cG>=0?String(r[cG]??'').trim():'',grade:cGr>=0?String(r[cGr]??'').trim():'',auth:cA>=0?String(r[cA]??'').trim():'',v:rowVals(head,r)})).filter(s=>s.v.total!=null||Object.keys(s.v.subj).length);
-  // كتل الملخص: الإدارة والمملكة (لكل جنس)
-  const blocks={admin:{},min:{}};let hdr=null,kind=null;
-  rows.slice(0,hi).forEach(r=>{if(!r)return;const f=norm(r[0]);
-    if(/مستوي الاداره|مستوى الاداره/.test(f)){kind='admin';return}if(/مستوي المملكه|مستوى المملكه/.test(f)){kind='min';return}
-    if(r.some(x=>/نسبه الرياضيات|نسبه العلوم/.test(norm(x)))){hdr=r.map(x=>String(x??'').trim());return}
-    if(!hdr)return;const k=/^المملكه/.test(f)?'min':(kind||'admin');const g=norm(r[1])||'الكل';const vals=rowVals(hdr,r);if(vals.total!=null||Object.keys(vals.subj).length)blocks[k][g]=vals});
+  const blocks=parseBlocks(rows.slice(0,hi));
   const subjMap={};schools.forEach(s=>Object.keys(s.v.dom).forEach(k=>{const [sj,d]=k.split('|');(subjMap[sj]=subjMap[sj]||new Set()).add(d)}));
   Object.keys(schools[0]?schools[0].v.subj:{}).forEach(sj=>subjMap[sj]=subjMap[sj]||new Set());
   return {fname,sname,cols:[],rows:schools,schoolsFile:{schools,blocks,subjects:Object.entries(subjMap).map(([name,d])=>({name,domains:[...d]}))}};
 }
+function parseBlocks(pre){
+  const blocks={admin:{},min:{}};let hdr=null,kind=null;
+  pre.forEach(r=>{if(!r)return;const f=norm(r[0]);
+    if(/مستوي الاداره|مستوى الاداره/.test(f)){kind='admin';return}if(/مستوي المملكه|مستوى المملكه/.test(f)){kind='min';return}
+    if(r.some(x=>/نسبه الرياضيات|نسبه العلوم/.test(norm(x)))){hdr=r.map(x=>String(x??'').trim());return}
+    if(!hdr)return;const k=/^المملكه/.test(f)?'min':(kind||'admin');const g=norm(r[1])||'الكل';const vals=rowVals(hdr,r);if(vals.total!=null||Object.keys(vals.subj).length)blocks[k][g]=vals});
+  return blocks}
+const mkRef=o=>o?{partial:true,agg:true,avg:o.total,n:o.n,subj:Object.fromEntries(Object.entries(o.subj).map(([k,v])=>[k,{avg:v}])),dom:Object.fromEntries(Object.entries(o.dom).map(([k,v])=>[k,{avg:v}]))}:null;
+const blockFor=(B,g)=>B[norm(g||'')]||B['الكل']||Object.values(B)[0];
 let AGGSEL='';
 function schoolsFileBlock(t,ti){const F=t.schoolsFile,L=F.schools;const lat=v=>String(v??'').replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/\s/g,'');
   if(!AGGSEL){const m=L.findIndex(x=>x.no&&lat(x.no)===lat(S.settings.minNo));if(m>=0)AGGSEL=String(m)}
@@ -1129,9 +1135,9 @@ function renderAnalysis(){
   const REFK=cls?null:S.data.refK;
   if(REF&&REF.partial){const row=(lab,a,r,k)=>`<tr><td class="s"><b>${lab}</b></td><td>${pc(a)}</td><td>${pc(r)}</td><td><b>${a!=null&&r!=null?chg(a-r):'—'}</b></td>${REFK?`<td>${pc(k)}</td><td><b>${a!=null&&k!=null?chg(a-k):'—'}</b></td>`:''}</tr>`;
     b=sec(ORD[o++],'المقارنة بالإدارة'+(REFK?' والوزارة':''),`<table class="t"><tr><th>المؤشر</th><th>المدرسة</th><th>الإدارة</th><th>الفرق</th>${REFK?'<th>الوزارة</th><th>الفرق</th>':''}</tr>${row('النسبة الإجمالية',R.avg,REF.avg,REFK&&REFK.avg)}${subs.map(sj=>row(esc(sj.name),R.subj[sj.name].avg,(REF.subj[sj.name]||{}).avg,REFK&&(REFK.subj[sj.name]||{}).avg)).join('')}${R.dom.filter(d=>d.avg!=null).map(d=>row('مجال '+esc(d.d),d.avg,(REF.dom[d.s+'|'+d.d]||{}).avg,REFK&&(REFK.dom[d.s+'|'+d.d]||{}).avg)).join('')}</table><div class="muted" style="font-size:8.6pt;margin-top:4px">متوسطات الإدارة والوزارة مأخوذة من ملف النتائج المرفوع.</div>`,'الإدارة '+pc(REF.avg)+(REFK?' · الوزارة '+pc(REFK.avg):''));page(K,b)}
-  else if(REF){const pr=(c,n)=>n?c/n*100:null;const row=(lab,a,r,extra='')=>`<tr><td class="s"><b>${lab}</b></td><td>${pc(a)}</td><td>${pc(r)}</td><td><b>${a!=null&&r!=null?chg(a-r):'—'}</b></td><td>${extra}</td></tr>`;
-    b=sec(ORD[o++],'المقارنة بمتوسط الإدارة',`<div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="lb">ترتيب المدرسة (الإجمالي)</div><div class="v">${rk(REF.rank)}</div><div class="sm">بين مدارس الإدارة في الملف</div></div>${subs.map(sj=>`<div class="kpi"><div class="lb">ترتيب المدرسة في ${esc(sj.name)}</div><div class="v">${rk(REF.subj[sj.name]&&REF.subj[sj.name].rank)}</div></div>`).join('')}<div class="kpi"><div class="lb">طلاب الإدارة</div><div class="v">${ar(REF.n)}</div><div class="sm">في ${ar(REF.schools)} مدرسة</div></div></div>
-    <table class="t" style="margin-top:8px"><tr><th>المؤشر</th><th>المدرسة</th><th>الإدارة</th><th>الفرق</th><th>الترتيب</th></tr>${row('النسبة الإجمالية',R.avg,REF.avg,rk(REF.rank))}${subs.map(sj=>row(esc(sj.name),R.subj[sj.name].avg,REF.subj[sj.name]&&REF.subj[sj.name].avg,rk(REF.subj[sj.name]&&REF.subj[sj.name].rank))).join('')}${R.dom.filter(d=>d.avg!=null).map(d=>row('مجال '+esc(d.d),d.avg,(REF.dom[d.s+'|'+d.d]||{}).avg)).join('')}</table>`,'متوسط الإدارة '+pc(REF.avg));
+  else if(REF){const pr=(c,n)=>n?c/n*100:null;const row=(lab,a,r,extra='',k)=>`<tr><td class="s"><b>${lab}</b></td><td>${pc(a)}</td><td>${pc(r)}</td><td><b>${a!=null&&r!=null?chg(a-r):'—'}</b></td>${REFK?`<td>${pc(k)}</td><td><b>${a!=null&&k!=null?chg(a-k):'—'}</b></td>`:''}<td>${extra}</td></tr>`;
+    b=sec(ORD[o++],'المقارنة بمتوسط الإدارة'+(REFK?' والمملكة':''),`<div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="lb">ترتيب المدرسة (الإجمالي)</div><div class="v">${rk(REF.rank)}</div><div class="sm">بين مدارس الإدارة في الملف</div></div>${subs.map(sj=>`<div class="kpi"><div class="lb">ترتيب المدرسة في ${esc(sj.name)}</div><div class="v">${rk(REF.subj[sj.name]&&REF.subj[sj.name].rank)}</div></div>`).join('')}<div class="kpi"><div class="lb">طلاب الإدارة</div><div class="v">${ar(REF.n)}</div><div class="sm">في ${ar(REF.schools)} مدرسة</div></div></div>
+    <table class="t" style="margin-top:8px"><tr><th>المؤشر</th><th>المدرسة</th><th>الإدارة</th><th>الفرق</th>${REFK?'<th>المملكة</th><th>الفرق</th>':''}<th>الترتيب</th></tr>${row('النسبة الإجمالية',R.avg,REF.avg,rk(REF.rank),REFK&&REFK.avg)}${subs.map(sj=>row(esc(sj.name),R.subj[sj.name].avg,REF.subj[sj.name]&&REF.subj[sj.name].avg,rk(REF.subj[sj.name]&&REF.subj[sj.name].rank),REFK&&(REFK.subj[sj.name]||{}).avg)).join('')}${R.dom.filter(d=>d.avg!=null).map(d=>row('مجال '+esc(d.d),d.avg,(REF.dom[d.s+'|'+d.d]||{}).avg,'',REFK&&(REFK.dom[d.s+'|'+d.d]||{}).avg)).join('')}</table>`,'متوسط الإدارة '+pc(REF.avg)+(REFK?' · المملكة '+pc(REFK.avg):''));
     b+=sec(ORD[o++],'توزيع المستويات: المدرسة والإدارة',`<table class="t"><tr><th>المستوى</th><th>المدى</th><th>المدرسة</th><th>الإدارة</th><th>الفرق</th></tr>${LV.map((l,i)=>{const a=pr(R.lvc[i],R.takers.length),r=pr(REF.lvc[i],REF.n);return `<tr><td class="s"><span class="lvl" style="background:${l.col}">${l.n}</span></td><td>${l.rng}</td><td>${ar(R.lvc[i])} (${pc(a)})</td><td>${pc(r)}</td><td><b>${a!=null&&r!=null?(i<2?chg(a-r):chg(r-a).replace(/[+−]/,m=>m)):'—'}</b></td></tr>`}).join('')}</table>
     ${subs.map(sj=>{const x=R.subj[sj.name],y=REF.subj[sj.name];if(!y)return'';return `<div style="font-weight:700;color:var(--navy);font-size:10pt;margin-top:8px">${esc(sj.name)}: فئات التمكن</div><div class="row" style="gap:10px;align-items:stretch">${[['المدرسة',x.ct,x.n],['الإدارة',y.ct,y.n]].map(([l,c,n])=>`<div style="flex:1"><div class="muted" style="font-size:9pt">${l}</div>${sbar(c.map(v=>Math.round(v/(n||1)*100)),0,CT.map(c=>c.col)).replace(/>(\d+)</g,(m,v)=>'>'+ar(v)+'٪<')}</div>`).join('')}</div>`}).join('')}${legCt([0,0,0]).replace(/ [٠-٩]+ \([^)]*\)/g,'')}
     <div class="muted" style="font-size:8.6pt;margin-top:6px">في عمود «الفرق» للمستويات: الأخضر يعني أن وضع المدرسة أفضل من الإدارة (نسبة أعلى في «ممتاز» و«جيد جدًا»، أو أقل في المستويات الدنيا).</div>`);
