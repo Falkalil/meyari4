@@ -387,6 +387,15 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
       <button class="btn red" id="clrBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg> مسح كل البيانات</button>
     </div>
   </div>
+
+  <div class="card" id="p2xCard">
+    <h2><span class="n"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l3 4M11 13l-3 4M14 13h3M14 17h3"/></svg></span> أداة: تحويل PDF إلى Excel</h2>
+    <p class="sub">حوّل أي ملف PDF فيه جدول (كشف نتائج، قائمة طلاب، تقرير) إلى ملف Excel تعدّل عليه. التحويل داخل جهازك.</p>
+    <div class="row"><label class="btn" style="cursor:pointer"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg> اختر ملف PDF<input type="file" id="p2xIn" accept=".pdf,application/pdf" hidden></label>
+      <button class="btn green hide" id="p2xDl"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg> تنزيل ملف Excel</button>
+      <button class="btn sec hide" id="p2xUse">استعماله في التحليل</button></div>
+    <div id="p2xMsg"></div><div class="scroll" id="p2xPrev"></div>
+  </div>
 </section>
 
 <!-- ============ ANALYSIS VIEW ============ -->
@@ -446,7 +455,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٣ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٤ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -989,6 +998,52 @@ function aggPlan(sj,enr){const st=S.settings,ph=phase(),K=enr?'الخطة الإ
   b+=sec('ثالثًا',enr?'إجراءات الخطة الإثرائية':'إجراءات الخطة العلاجية',list.length?`<table class="t" style="font-size:8.8pt"><tr><th style="width:15%">المجال</th><th style="width:25%">${enr?'الأنشطة الإثرائية':'الأهداف'}</th>${enr?'':'<th style="width:32%">الاستراتيجيات والأنشطة</th>'}<th style="width:16%">الوسائل</th><th>التقويم</th></tr>${list.map(d=>{const P=dplan(d.d);return `<tr><td class="s"><b>${esc(d.d)}</b><br>${pc(d.avg)}</td><td class="s">${(enr?P.enr:P.obj).map(o=>'• '+esc(o)).join('<br>')}</td>${enr?'':`<td class="s">${P.rem.map(o=>'• '+esc(o)).join('<br>')}</td>`}<td class="s">${esc(P.res)}</td><td class="s">${enr?'منتج أو عرض قصير':'نموذج الأسئلة وأوراق العمل'}</td></tr>`}).join('')}</table>`:'<div class="muted">لا توجد مجالات في هذه الفئة.</div>');
   b+=sec('رابعًا','آلية التنفيذ',`<table class="kv"><tr><td class="k">الزمن</td><td>${esc(st.planPeriod||ph.per||'—')}</td></tr><tr><td class="k">تحديد الطلبة</td><td>تطبيق نموذج الأسئلة وأوراق العمل لتشخيص الطلبة أفرادًا، أو رفع ملف نتائج المدرسة التفصيلي، ثم توزيعهم على مجموعات</td></tr><tr><td class="k">المتابعة</td><td>إعادة القياس في ${esc(st.nextDate||ph.next)}</td></tr></table>`+aggNote);
   page(K,b+sign(['معلم المادة',S.teachers[sj.name]],['مدير المدرسة',st.principal]))}
+
+/* ================= أداة تحويل PDF إلى Excel ================= */
+let P2X=null;
+function pdfPageTable(lines){
+  // أعمدة الجدول: تجميع مراكز العناصر في الأسطر التي فيها ٣ عناصر فأكثر
+  const tl=lines.filter(l=>l.items.length>=3);const cs=[];
+  tl.forEach(l=>l.items.forEach(i=>cs.push(i.x+i.w/2)));cs.sort((a,b)=>b-a);
+  const cl=[];cs.forEach(c=>{const k=cl.find(g=>Math.abs(g.c-c)<14);if(k){k.n++;k.c+=(c-k.c)/k.n}else cl.push({c,n:1})});
+  const minN=Math.max(2,Math.round(tl.length*.15));let cols=cl.filter(g=>g.n>=minN).sort((a,b)=>b.c-a.c);
+  if(!cols.length)cols=[{c:0}];
+  return lines.slice().sort((a,b)=>b.y-a.y).map(l=>{
+    if(l.items.length<3&&cols.length>2){const t=fixAr(l.items.slice().sort((a,b)=>b.x-a.x).map(i=>i.s).join(' '));return [t]}
+    const row=cols.map(()=>[]);l.items.forEach(i=>{const c=i.x+i.w/2;let bi=0,bd=1e9;cols.forEach((g,ix)=>{const d=Math.abs(g.c-c);if(d<bd){bd=d;bi=ix}});row[bi].push(i)});
+    return row.map(a=>{const t=fixAr(a.sort((x,y)=>y.x-x.x).map(i=>i.s).join(' '));return t===''?null:(isNumS(t)?parseFloat(t):t)})})}
+// قراءة دقيقة على مستوى الحروف (لملفات PDF المطبوعة من المتصفح أو Word)
+const LTR=/^[0-9A-Za-z.,:%\/\-+()]+$/;
+async function pdfChunkLines(buf){
+  await loadLib('pdfjsLib','lib/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=location.protocol.startsWith('http')?'lib/pdf.worker.min.js':'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const pages=[];
+  for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent({disableCombineTextItems:true});
+    const its=tc.items.map(it=>({s:(it.str||'').normalize('NFKC').replace(/\u0000/g,''),x:it.transform[4],w:it.width,y:it.transform[5],h:Math.abs(it.transform[3])||it.height||10}));
+    const lines=[];its.slice().sort((a,b)=>b.y-a.y).forEach(i=>{let L=lines.find(l=>Math.abs(l.y-i.y)<=Math.max(2.5,i.h*.3));if(!L)lines.push(L={y:i.y,raw:[]});L.raw.push(i)});
+    lines.forEach(L=>{const r=L.raw.filter(i=>i.s!==''||i.w>0).sort((a,b)=>(b.x+b.w)-(a.x+a.w));const chunks=[];let cur=null,prev=null,sp=false;
+      r.forEach(i=>{if(i.s.trim()===''){sp=true;return}const h=i.h||10;const gap=prev?prev.x-(i.x+i.w):1e9;
+        if(cur&&gap<h*1.1){cur.parts.push({s:i.s,sp:sp||gap>h*.22});cur.x=Math.min(cur.x,i.x)}else{cur={parts:[{s:i.s,sp:false}],x:i.x,x2:i.x+i.w};chunks.push(cur)}prev=i;sp=false});
+      L.items=chunks.map(c=>{const segs=[];c.parts.forEach(p=>{const ltr=LTR.test(p.s);const last=segs[segs.length-1];if(last&&last.ltr&&ltr&&!p.sp)last.a.push(p.s);else segs.push({ltr,a:[p.s],sp:p.sp})});
+        const txt=segs.map((g,ix)=>(ix&&g.sp?' ':'')+(g.ltr?g.a.slice().reverse().join(''):g.a.join(''))).join('');return {s:fixAr(txt),x:c.x,w:c.x2-c.x}})});
+    pages.push(lines.filter(l=>l.items.length))}
+  return pages}
+async function pdfToRows(buf){const pages=await pdfChunkLines(buf);const out=[];pages.forEach((lines,pi)=>{const rows=pdfPageTable(lines).filter(r=>r.some(v=>v!=null&&v!==''));if(pi&&rows.length)out.push([]);out.push(...rows)});return out}
+$('#p2xIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#p2xMsg').innerHTML='<div class="note">جارٍ قراءة الملف…</div>';$('#p2xPrev').innerHTML='';['#p2xDl','#p2xUse'].forEach(x=>$(x).classList.add('hide'));
+  try{const buf=await f.arrayBuffer();let rows=null,kind='جدول عام';
+    // إن كان تقرير نتائج معروف الصيغة نُخرج جدول الطلاب نظيفًا
+    try{const save={...S.settings};const t=await parsePDF(buf.slice(0),f.name);S.settings=save;if(t&&t.rows.length){const seen=new Set();rows=[t.cols.map(c=>c.h)].concat(t.rows.map(r=>t.cols.map(c=>r[c.c]??null)).filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true}));kind='كشف نتائج الطلاب'}}catch(er){}
+    if(!rows)rows=await pdfToRows(buf);
+    if(!rows.length||rows.every(r=>r.length<2))throw new Error('empty');
+    P2X={rows,name:f.name.replace(/\.pdf$/i,'')};
+    const w=Math.max(...rows.map(r=>r.length));
+    $('#p2xMsg').innerHTML=`<div class="ok">✓ ${kind}: ${ar(rows.length)} صفًا و${ar(w)} أعمدة. راجع المعاينة ثم نزّل الملف.</div>`;
+    $('#p2xPrev').innerHTML=`<table class="map"><tr>${Array.from({length:w},(_,i)=>`<th>${ar(i+1)}</th>`).join('')}</tr>${rows.slice(0,12).map(r=>`<tr>${Array.from({length:w},(_,i)=>`<td>${esc(r[i]??'')}</td>`).join('')}</tr>`).join('')}</table>${rows.length>12?`<div class="muted" style="font-size:12.5px;margin-top:6px">… و${ar(rows.length-12)} صفًا أخرى</div>`:''}`;
+    $('#p2xDl').classList.remove('hide');$('#p2xUse').classList.toggle('hide',kind!=='كشف نتائج الطلاب');
+  }catch(er){$('#p2xMsg').innerHTML='<div class="err">تعذّر استخراج جدول من الملف. قد يكون صورة ممسوحة ضوئيًا، أو تحتاج القراءة الأولى اتصالًا بالإنترنت.</div>'}};
+$('#p2xDl').onclick=()=>{if(!P2X)return;const ws=XLSX.utils.aoa_to_sheet(P2X.rows);ws['!cols']=Array.from({length:Math.max(...P2X.rows.map(r=>r.length))},(_,i)=>({wch:i===0?34:14}));
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'الجدول');XLSX.writeFile(wb,P2X.name+'.xlsx')};
+$('#p2xUse').onclick=()=>{const f=$('#p2xIn').files[0];if(f){readFiles([f]);$('#drop').scrollIntoView({behavior:'smooth',block:'center'})}};
 
 /* ================= template & demo ================= */
 $('#tplBtn').onclick=()=>{if(typeof XLSX==='undefined')return toast('قارئ Excel غير متوفر');
