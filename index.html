@@ -74,6 +74,13 @@ label.f input:focus,label.f select:focus,.toolbar select:focus{outline:0;border-
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .drop{border:2px dashed #b6dfe0;border-radius:20px;padding:34px 20px;text-align:center;background:linear-gradient(180deg,#f4fbfb,#fff);cursor:pointer;transition:.15s}
+.drop.loading{border-color:var(--blue);background:#eef5fc}
+.drop.done{border:2px solid var(--green);background:linear-gradient(180deg,#e8f8ef,#f4fcf7)}
+.drop.done .up{background:var(--green)}.drop.done .up svg{stroke:#fff}.drop.done b{color:#127a4c}
+.drop.fail{border:2px solid var(--red);background:#fdf1f1}.drop.fail .up svg{stroke:var(--red)}.drop.fail b{color:#a33}
+.spin{width:26px;height:26px;border:3px solid #cfe0ee;border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.drop .fname{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #bfe8d1;border-radius:20px;padding:3px 12px;margin:8px 3px 0;font-size:13px;color:#165b3c;font-weight:600}
 .drop:hover,.drop.over{border-color:var(--teal);background:#eaf8f8}
 .drop .up{width:58px;height:58px;border-radius:18px;margin:0 auto 10px;background:#fff;display:grid;place-items:center;box-shadow:var(--sh)}
 .drop .up svg{width:26px;height:26px;stroke:var(--teal)}
@@ -355,8 +362,8 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
   <div class="card">
     <h2><span class="n">٢</span> ملف النتائج</h2><p class="sub">ملف Excel الذي يصل من الإدارة، دون أي تعديل.</p>
     <div class="drop" id="drop">
-      <div class="up"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></div><b>اسحب الملف هنا أو اضغط للاختيار</b>
-      <div class="muted" style="margin-top:6px">Excel أو CSV أو PDF — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)</div>
+      <div class="up" id="dropIc"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg></div><b id="dropT">اسحب الملف هنا أو اضغط للاختيار</b>
+      <div class="muted" id="dropS" style="margin-top:6px">Excel أو CSV أو PDF — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)</div>
       <input type="file" id="fileIn" accept=".xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.pdf,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,text/csv" multiple hidden>
     </div>
     <div class="help">لم يتعرّف الموقع على ملفك؟ أرسله عبر واتساب، ونضيف صيغته للموقع <a href="https://wa.me/966509230447" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.8c-1.5 0-3-.4-4.2-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.2-.3z"/></svg></a></div>
@@ -455,7 +462,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٤ — ٩ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٥ — ١٠ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -610,7 +617,7 @@ $('#fileIn').onchange=e=>readFiles([...e.target.files]);
 
 async function readFiles(files){
   if(typeof XLSX==='undefined'){toast('تعذّر تحميل قارئ Excel.');return}
-  TABLES=[];PDFREF=null;
+  TABLES=[];PDFREF=null;setDrop('loading',files);await new Promise(r=>setTimeout(r,30));
   for(const f of files){
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){toast('جارٍ قراءة ملف PDF…','note');
       try{const t=await parsePDF(await f.arrayBuffer(),f.name);if(t)TABLES.push(t);else toast('لم أجد جدول طلاب في ملف PDF. قد يكون الملف صورة ممسوحة ضوئيًا؛ أرسله عبر واتساب لنضيف صيغته.')}
@@ -621,8 +628,10 @@ async function readFiles(files){
       wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true,blankrows:false});const merges=wb.Sheets[sn]['!merges']||[];const t=buildTable(rows,merges,f.name,sn);if(t)TABLES.push(t)});
     }catch(e){toast('تعذّرت قراءة الملف '+esc(f.name)+': '+esc(e.message))}
   }
-  if(!TABLES.length){toast('لم أجد جدول طلاب في الملف. تأكد أن فيه عمودًا لاسم الطالب.');return}
+  if(!TABLES.length){setDrop('fail',files,'لم أجد جدول طلاب في الملف.');if(!$('#fileMsg').innerHTML)toast('لم أجد جدول طلاب في الملف. تأكد أن فيه عمودًا لاسم الطالب.');return}
+  {const sf=TABLES.find(t=>t.schoolsFile),n=TABLES.reduce((a,t)=>a+t.rows.length,0);setDrop('done',files,sf?`ملف المدارس: ${ar(sf.schoolsFile.schools.length)} مدرسة — اختر مدرستك بالأسفل`:`${ar(n)} ${TABLES.some(t=>t.forms)?'طالبًا':'صفًا'} — راجع الخطوة التالية بالأسفل ثم اضغط «اعتماد البيانات»`)}
   toast(`✓ تمت قراءة ${ar(TABLES.length)} ورقة فيها ${ar(TABLES.reduce((a,t)=>a+t.rows.length,0))} صفًا. راجع ربط الأعمدة بالأسفل.`,'ok');
+  setTimeout(()=>$('#mapCard').scrollIntoView({behavior:'smooth',block:'start'}),600);
   renderMap();
 }
 
@@ -1676,6 +1685,15 @@ window.addEventListener('appinstalled',()=>{$('#instBtn').classList.add('hide');
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 
+/* ================= حالة مربع الرفع ================= */
+const DROP0={ic:null,t:'اسحب الملف هنا أو اضغط للاختيار',s:'Excel أو CSV أو PDF — يمكنك رفع أكثر من ملف (مثلًا ملف لكل مادة أو لكل فصل)'};
+function setDrop(state,files,info){const d=$('#drop'),ic=$('#dropIc');if(!DROP0.ic)DROP0.ic=ic.innerHTML;d.classList.remove('loading','done','fail');
+  if(state==='idle'){ic.innerHTML=DROP0.ic;$('#dropT').textContent=DROP0.t;$('#dropS').textContent=DROP0.s;return}
+  d.classList.add(state);const names=(files||[]).map(f=>`<span class="fname">📄 ${esc(f.name)}</span>`).join('');
+  if(state==='loading'){ic.innerHTML='<div class="spin"></div>';$('#dropT').textContent='جارٍ قراءة الملف…';$('#dropS').innerHTML=names}
+  else if(state==='done'){ic.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';$('#dropT').textContent='✓ تم تحميل الملف بنجاح';$('#dropS').innerHTML=names+`<div style="margin-top:8px">${info||''}</div><div style="margin-top:4px;font-size:12.5px">لاستبدال الملف اضغط هنا مرة أخرى</div>`}
+  else{ic.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>';$('#dropT').textContent='تعذّر قراءة الملف';$('#dropS').innerHTML=names+`<div style="margin-top:8px">${info||'جرّب ملفًا آخر أو أرسله عبر واتساب.'}</div>`}}
+
 /* ================= تحليل جديد / متابعة ================= */
 function renderResume(){const el=$('#resume');if(!S.data){el.classList.add('hide');return}
   const c=S.cycles.find(x=>x.id===S.curCycle);
@@ -1683,7 +1701,7 @@ function renderResume(){const el=$('#resume');if(!S.data){el.classList.add('hide
   <div class="row"><button class="btn" onclick="show('dash')">متابعة التحليل</button><button class="btn sec" onclick="newAnalysis()">تحليل مدرسة جديدة</button></div>`;el.classList.remove('hide')}
 function newAnalysis(){confirmBox('بدء تحليل لمدرسة جديدة؟<br><span class="muted" style="font-size:13.5px">تُمسح بيانات المدرسة الحالية من الشاشة، وتبقى التحليلات السابقة في «الدورات» إن احتجتها. لحذفها نهائيًا استعمل «مسح كل البيانات».</span>',()=>{
   S.data=null;S.curCycle=null;S.teachers={};['school','minNo','coord','principal','execDate'].forEach(k=>S.settings[k]='');
-  TABLES=[];ITEMS={};SCH='';save();$('#mapCard').classList.add('hide');$('#mapArea').innerHTML='';['#fileMsg','#applyMsg'].forEach(x=>$(x).innerHTML='');$('#fileIn').value='';
+  TABLES=[];ITEMS={};SCH='';AGGSEL='';setDrop('idle');save();$('#mapCard').classList.add('hide');$('#mapArea').innerHTML='';['#fileMsg','#applyMsg'].forEach(x=>$(x).innerHTML='');$('#fileIn').value='';
   ['#aPages','#tPages','#pPages'].forEach(x=>$(x).innerHTML='');renderSettings();enableTabs();renderResume();show('data');
   setTimeout(()=>$('#drop').scrollIntoView({behavior:'smooth',block:'center'}),100)})}
 $('#mYes').textContent='تأكيد';
