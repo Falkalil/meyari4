@@ -462,7 +462,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٥ — ١٠ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٦ — ١٠ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -628,8 +628,10 @@ async function readFiles(files){
       wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true,blankrows:false});const merges=wb.Sheets[sn]['!merges']||[];const t=buildTable(rows,merges,f.name,sn);if(t)TABLES.push(t)});
     }catch(e){toast('تعذّرت قراءة الملف '+esc(f.name)+': '+esc(e.message))}
   }
+  // ملف فيه ورقة طلاب وورقة ملخص المدرسة: نعتمد ورقة الطلاب، والملخص للمقارنة فقط
+  if(TABLES.some(t=>t.cols&&t.cols.some(c=>c.role==='name'))&&TABLES.some(t=>t.schoolsFile))TABLES.forEach(t=>{if(t.schoolsFile)t.skip=t.summaryOnly=true});
   if(!TABLES.length){setDrop('fail',files,'لم أجد جدول طلاب في الملف.');if(!$('#fileMsg').innerHTML)toast('لم أجد جدول طلاب في الملف. تأكد أن فيه عمودًا لاسم الطالب.');return}
-  {const sf=TABLES.find(t=>t.schoolsFile),n=TABLES.reduce((a,t)=>a+t.rows.length,0);setDrop('done',files,sf?`ملف المدارس: ${ar(sf.schoolsFile.schools.length)} مدرسة — اختر مدرستك بالأسفل`:`${ar(n)} ${TABLES.some(t=>t.forms)?'طالبًا':'صفًا'} — راجع الخطوة التالية بالأسفل ثم اضغط «اعتماد البيانات»`)}
+  {const sf=TABLES.find(t=>t.schoolsFile&&!t.skip),n=TABLES.filter(t=>!t.skip).reduce((a,t)=>a+t.rows.length,0);setDrop('done',files,sf?`ملف المدارس: ${ar(sf.schoolsFile.schools.length)} مدرسة — اختر مدرستك بالأسفل`:`${ar(n)} ${TABLES.some(t=>t.forms)?'طالبًا':'صفًا'} — راجع الخطوة التالية بالأسفل ثم اضغط «اعتماد البيانات»`)}
   toast(`✓ تمت قراءة ${ar(TABLES.length)} ورقة فيها ${ar(TABLES.reduce((a,t)=>a+t.rows.length,0))} صفًا. راجع ربط الأعمدة بالأسفل.`,'ok');
   setTimeout(()=>$('#mapCard').scrollIntoView({behavior:'smooth',block:'start'}),600);
   renderMap();
@@ -695,7 +697,7 @@ function autoMap(col,data,sname='',fname=''){
 function renderMap(){
   $('#mapCard').classList.remove('hide');
   const subjOpts=[...new Set(SUBJ.map(s=>s.k).concat(TABLES.flatMap(t=>t.cols.map(c=>c.subj)).filter(Boolean)))];
-  $('#mapArea').innerHTML=TABLES.map((t,ti)=>t.forms?formsBlock(t,ti):t.schoolsFile?schoolsFileBlock(t,ti):`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
+  $('#mapArea').innerHTML=TABLES.map((t,ti)=>t.forms?formsBlock(t,ti):t.schoolsFile?(t.summaryOnly?`<div class="note">ورقة «${esc(t.sname)}» ملخص لمتوسطات المدرسة؛ اعتمدت الأداة ورقة الطلاب، وتُستعمل متوسطات الإدارة والمملكة للمقارنة.</div>`:schoolsFileBlock(t,ti)):`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><span class="pill">📄 ${esc(t.fname)}</span><span class="pill">ورقة: ${esc(t.sname)}</span><span class="pill">${ar(t.rows.length)} صف</span>
     <label class="muted" style="font-size:13px"><input type="checkbox" data-skip="${ti}" ${t.skip?'checked':''}> تجاهل هذه الورقة</label></div>
     <div class="scroll"><table class="map"><tr><th>العمود في الملف</th><th>أمثلة</th><th>نوعه</th><th>المادة</th><th>المجال</th><th>الدرجة العظمى</th></tr>
     ${t.cols.map((c,ci)=>`<tr><td><b>${esc(c.label)}</b></td><td class="samp">${esc(c.samples.join(' · '))}</td>
