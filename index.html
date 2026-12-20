@@ -213,6 +213,7 @@ table.map select,table.map input{border:1.5px solid var(--line);border-radius:9p
 .ptitle{text-align:center;margin:2px 0 10px}
 .ptitle h1{margin:0;color:var(--navy);font-size:17pt}
 .ptitle p{margin:2px 0 0;color:var(--muted);font-size:10pt}
+.page>*{flex-shrink:0}
 .sec{border:1px solid var(--line);border-radius:9px;margin-bottom:8px;overflow:hidden;break-inside:avoid}
 .sech{background:#eef7f7;padding:5px 10px;display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:11.5pt}
 .sech .o{background:var(--teal);color:#fff;border-radius:6px;padding:0 8px;font-size:9.5pt}
@@ -269,6 +270,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
 .sign div{text-align:center;min-width:160px}
 .sign b{display:block;margin-top:3px}
 .scards{display:flex;flex-direction:column;gap:8px}
+.grpb{border:1px solid var(--line);border-radius:8px;padding:5px 8px;break-inside:avoid}.grpb .gt{font-weight:800;color:var(--navy);font-size:10pt;margin-bottom:2px}.grpb .gr{font-size:8.4pt;line-height:1.6;margin:2px 0}
 .scard{border:1px solid var(--line);border-radius:9px;padding:7px 10px;break-inside:avoid}
 .scard .hd{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--navy);font-size:11pt;margin-bottom:4px}
 .scard .hd .rk{color:var(--muted);font-size:9pt;font-weight:500}
@@ -462,7 +464,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٧ — ١٠ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٨ — ١١ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -1278,7 +1280,35 @@ const findPrev=(pm,s)=>pm&&(pm.m.get(s.id||norm(s.name))||pm.m.get(norm(s.name))
 let PG=[];
 const emblem=()=>S.logo?`<img src="${S.logo}">`:`<div class="emb"><svg width="46" height="22" viewBox="0 0 46 22"><g fill="#0da9a6"><rect x="2" y="9" width="5" height="12" rx="1.5"/><rect x="10" y="4" width="5" height="17" rx="1.5"/><rect x="18" y="0" width="5" height="21" rx="1.5"/></g><g fill="#15445a"><rect x="26" y="6" width="5" height="15" rx="1.5"/><rect x="34" y="11" width="5" height="10" rx="1.5"/></g></svg>وزارة التعليم</div>`;
 function page(kind,body){const st=S.settings;PG.push(`<div class="pagewrap"><div class="page"><div class="ph"><div class="r">المملكة العربية السعودية<br>وزارة التعليم${st.admin?'<br>'+esc(st.admin):''}<br>${esc(st.school)}</div><div class="logo">${emblem()}</div><div class="l">الفصل الدراسي ${esc(st.term)}<br>العام الدراسي ${esc(st.year)}</div></div>${body}<div class="pf">${kind} · صفحة {P} من {N}</div></div></div>`)}
-function flush(el){const n=PG.length;el.innerHTML=PG.map((p,i)=>p.replace('{P}',ar(i+1)).replace('{N}',ar(n))).join('');PG=[];fitPages()}
+function flush(el){el.innerHTML=PG.join('');PG=[];try{for(let k=0;k<5;k++){autoSplit(el);if(!pagesOverflow(el))break}}catch(e){}
+  const all=[...el.querySelectorAll('.page')];all.forEach((p,i)=>{const f=p.querySelector('.pf');if(f)f.textContent=f.textContent.replace('{P}',ar(i+1)).replace('{N}',ar(all.length))});fitPages()}
+const pagesOverflow=root=>[...root.querySelectorAll('.page:not(.wsp)')].some(p=>{const pf=p.querySelector('.pf');if(!pf)return false;const lim=pf.getBoundingClientRect().top-5;return [...p.children].some(c=>!c.classList.contains('pf')&&!c.classList.contains('ph')&&c.getBoundingClientRect().bottom>lim+1)});
+// تقسيم تلقائي لأي صفحة يفيض محتواها: تنقل الصفوف/البطاقات الزائدة والأقسام التالية إلى صفحة جديدة
+function autoSplit(root){
+  const unitsOf=sec=>{const t=[...sec.querySelectorAll('table.t,.scards')].pop();if(!t)return null;
+    if(t.tagName==='TABLE'){const rows=[...t.querySelectorAll('tr')];return {box:t,head:rows[0],list:rows.slice(1)}}return {box:t,head:null,list:[...t.children]}};
+  const pages=[...root.querySelectorAll('.page')].filter(p=>!p.classList.contains('wsp'));
+  pages.forEach(pg0=>{let pg=pg0,guard=0;
+    while(guard++<60){const pf=pg.querySelector('.pf');const limit=pf.getBoundingClientRect().top-6;
+      const kids=[...pg.children].filter(c=>!c.classList.contains('ph')&&!c.classList.contains('pf'));
+      const over=kids.find(c=>c.getBoundingClientRect().bottom>limit+1);if(!over)break;
+      const idx=kids.indexOf(over);let cont=null,removeOver=false;
+      const U=over.matches('.sec')?unitsOf(over):null;
+      if(U){const fit=U.list.findIndex(u=>u.getBoundingClientRect().bottom>limit-4);
+        const mkSec=()=>{const c=document.createElement('div');c.className='sec';const h=over.querySelector('.sech').cloneNode(true);const o=h.querySelector('.o');if(o)o.textContent='تابع';const bd=h.querySelector('.badge');if(bd)bd.remove();const b=document.createElement('div');b.className='secb';c.append(h,b);return [c,b]};
+        const tail=[];let n=U.box.nextSibling;while(n){tail.push(n);n=n.nextSibling}
+        if(fit===-1){if(tail.length){const [c,b]=mkSec();tail.forEach(t=>b.appendChild(t));cont=c}else if(idx===0)break}
+        else if(fit===0&&idx===0&&U.list.length<2)break;
+        else{const from=fit===0&&idx===0?1:fit;const [c,b]=mkSec();const box=U.box.cloneNode(false);if(U.head)box.appendChild(U.head.cloneNode(true));
+          const mv=U.list.slice(from);if(U.box.tagName==='TABLE'&&U.box.querySelector('tbody')&&!U.head){}
+          mv.forEach(u=>box.appendChild(u));b.appendChild(box);tail.forEach(t=>b.appendChild(t));cont=c;if(from===0)removeOver=true}}
+      const move=[];if(!cont){if(idx===0)break;move.push(over)}
+      kids.slice(idx+1).forEach(k=>move.push(k));
+      if(removeOver)over.remove();
+      const wrap=pg.parentElement,nw=wrap.cloneNode(false),np=pg.cloneNode(false);nw.appendChild(np);
+      np.appendChild(pg.querySelector('.ph').cloneNode(true));if(cont)np.appendChild(cont);move.forEach(m=>np.appendChild(m));np.appendChild(pf.cloneNode(true));
+      wrap.after(nw);pg=np}
+  })}
 const sec=(o,t,b,badge='')=>`<div class="sec"><div class="sech"><span class="o">${o}</span>${t}${badge?`<span class="badge">${badge}</span>`:''}</div><div class="secb">${b}</div></div>`;
 const ORD=['أولًا','ثانيًا','ثالثًا','رابعًا','خامسًا','سادسًا','سابعًا','ثامنًا','تاسعًا','عاشرًا','حادي عشر','ثاني عشر','ثالث عشر','رابع عشر','خامس عشر'];
 function sbar(counts,classes,cols){const t=counts.reduce((a,b)=>a+b,0)||1;return `<div class="sbar">${counts.map((c,i)=>c?`<div style="width:${c/t*100}%;background:${cols[i]}">${ar(c)}</div>`:'').join('')}</div>`}
@@ -1356,7 +1386,7 @@ function renderAnalysis(){
     ${chunk.map(s=>{const cell=v=>v==null?'<td>—</td>':`<td class="${LV[lvIdx(v)].h}">${f0(v)}</td>`;return `<tr><td>${s._rk&&!s.absAll?ar(s._rk):'—'}</td><td class="s">${esc(s.name)}</td>${subs.map(sj=>s.s[sj.name].abs?'<td>غائب</td>':cell(s.s[sj.name].pct)).join('')}${s.absAll?'<td>غائب</td>':cell(s.total)}${allDoms.map(([sj,d])=>cell(s.s[sj].abs?null:s.s[sj].d[d])).join('')}<td>${s.absAll?'—':lvTag(s.total)}</td></tr>`}).join('')}</table>`,ar(studs.length)+' من الطلبة');page(K,b)}
   o++;
   // skills grouping
-  b='';subs.forEach((sj,k)=>{const x=R.subj[sj.name];b+=sec(k?'تابع':ORD[o],'تصنيف الطلبة حسب المجال — '+esc(sj.name),`<table class="t"><tr><th style="width:20%">المجال</th>${CT.map(c=>`<th style="background:${c.col}">${c.n}</th>`).join('')}</tr>${sj.domains.map(d=>{const g=[[],[],[]];x.part.forEach(s=>{const v=s.s[sj.name].d[d];if(v!=null)g[ctIdx(v)].push(s.name)});return `<tr><td class="s"><b>${esc(d)}</b></td>${g.map(a=>`<td class="gl">${a.length?esc(a.join('، ')):'—'}</td>`).join('')}</tr>`}).join('')}</table><div class="muted" style="font-size:8.6pt;margin-top:4px">يُوجَّه «يحتاج دعمًا» إلى معالجة موجّهة في مجموعات صغيرة، و«قريب من التمكن» إلى مهام تطبيقية، و«متمكن» إلى إثراء ومساندة الأقران.</div>`)});
+  b='';subs.forEach((sj,k)=>{const x=R.subj[sj.name];b+=sec(k?'تابع':ORD[o],'تصنيف الطلبة حسب المجال — '+esc(sj.name),`<div class="scards">${sj.domains.map(d=>{const g=[[],[],[]];x.part.forEach(s=>{const v=s.s[sj.name].d[d];if(v!=null)g[ctIdx(v)].push(s.name)});return `<div class="grpb"><div class="gt">${esc(d)}</div>${g.map((a,ci)=>`<div class="gr"><span class="lvl" style="background:${CT[ci].col}">${CT[ci].n} (${ar(a.length)})</span> <span class="gl">${a.length?esc(a.join('، ')):'—'}</span></div>`).join('')}</div>`}).join('')}</div><div class="muted" style="font-size:8.6pt;margin-top:4px">يُوجَّه «يحتاج دعمًا» إلى معالجة موجّهة في مجموعات صغيرة، و«قريب من التمكن» إلى مهام تطبيقية، و«متمكن» إلى إثراء ومساندة الأقران.</div>`)});
   o++;
   // comparison
   const pm=prevMap(aP.value);
