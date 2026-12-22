@@ -239,6 +239,11 @@ table.t tr:nth-child(even) td{background:#fafcfc}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
 .c1{background:var(--l1)}.c2{background:var(--l2)}.c3{background:var(--l3)}.c4{background:var(--l4)}.c5{background:var(--l5)}
 .cm{background:var(--l1)}.cn{background:var(--l4)}.cs{background:var(--l5)}
+.vd{display:inline-block;border-radius:5px;padding:0 6px;font-size:8.4pt;font-weight:700}.vd.up{background:#d9f2e4;color:#067a4c}.vd.dn{background:#fde3e3;color:#b42318}.vd.eq{background:#eef2f4;color:#5b6b73}
+.weakb{border-inline-start:4px solid var(--red);background:#fdf3f3;padding:6px 10px;border-radius:6px;font-size:9.8pt;margin:7px 0;line-height:1.7}
+.cmpd{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cmpd .nm{font-weight:700;color:var(--navy);font-size:9.6pt}.cmpd .sj{font-weight:400;color:var(--muted);font-size:8.4pt}
+.cb{display:grid;grid-template-columns:13% 1fr 14%;align-items:center;gap:5px;font-size:8.2pt;color:var(--muted)}.cb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb i{font-style:normal;font-weight:700;text-align:left}.cb .tr{margin:3px 0}
+.cmp4{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lvl{display:inline-block;border-radius:5px;padding:0 7px;font-size:8.6pt;font-weight:700;color:#fff;white-space:nowrap}
 td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{background:#dce8f7!important}td.h4{background:#fde9d4!important}td.h5{background:#fbdada!important}
 .dombars{display:grid;grid-template-columns:repeat(auto-fill,minmax(31%,1fr));gap:7px}
@@ -446,11 +451,17 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
   <div class="pages" id="pPages"></div>
 </section>
 <section class="view hide" id="v-cycles">
-  <div class="card">
+  <div class="card noprint">
     <h2><span class="n"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span> الدورات المحفوظة</h2>
     <div class="muted" style="font-size:13.5px;margin-bottom:10px">كل قياس تعتمده يُحفظ هنا تلقائيًا، لتقارن كل دورة بالتي قبلها (التشخيصي ← قياس التقدم ← ...) وترى تحسن كل طالب.</div>
     <div id="cycList"></div>
   </div>
+  <div class="card noprint">
+    <h2><span class="n"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span> المقارنة بين الدورات</h2>
+    <div class="muted" style="font-size:13.5px;margin-bottom:10px">اختر دورتين لتحصل على تقرير بالفارق: التحسن أو الانخفاض في كل مادة ومجال، وأبرز المجالات المرتفعة والمنخفضة، وتغير أداء كل طالب.</div>
+    <div id="cmpCtl"></div>
+  </div>
+  <div class="pages" id="cPages"></div>
 </section>
 </main>
 
@@ -464,7 +475,7 @@ td.h1{background:#d9f2e4!important}td.h2{background:#d6f0ef!important}td.h3{back
     </div>
   </div>
   <div class="stats" id="stats"><span><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg> المستفيدون: <b id="cUsers">…</b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg> التحليلات المنجزة: <b id="cRuns">…</b></span></div>
-  <div class="copy">معياري · <b id="ver">الإصدار ٢.٨ — ١١ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
+  <div class="copy">معياري · <b id="ver">الإصدار ٢.٩ — ١٢ رجب ١٤٤٨هـ</b> · يعمل دون إنترنت · بياناتك محفوظة في جهازك فقط</div>
 </footer>
 
 <div class="modal hide noprint" id="pdfModal"><div class="box" style="text-align:center">
@@ -1400,7 +1411,7 @@ function renderAnalysis(){
   const cards=R.sorted,SG=sign(['منسق الاختبارات',st.coord],['مدير المدرسة',st.principal]);for(let i=0;i<cards.length;i+=4){b=sec(i?'تابع':ORD[o],'البطاقات الفردية',`<div class="scards">${cards.slice(i,i+4).map(s=>card(s,R,subs,cards.length,pm)).join('')}</div>`,i?'':ar(cards.length)+' من الطلبة');const last=i+4>=cards.length;page(K,b+(last&&cards.length-i<=3?SG:''));if(last&&cards.length-i>3)page(K,SG)}
   flush($('#aPages'));
 }
-const chg=d=>d==null||isNaN(d)?'—':`<span style="color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':'−'}${f1(Math.abs(d))}</span>`;
+const chg=d=>d==null||isNaN(d)?'—':`<span dir="ltr" style="unicode-bidi:isolate;color:${d>=0?'var(--green)':'var(--red)'}">${d>=0?'+':'−'}${f1(Math.abs(d))}</span>`;
 function card(s,R,subs,n,pm){const p=findPrev(pm,s);
   return `<div class="scard"><div class="hd">${esc(s.name)}<span class="rk">الترتيب ${ar(s._rk)} من ${ar(n)}${s.cls?' · فصل '+esc(s.cls):''}${p&&!p.absAll?' · السابق '+pc(p.total,0):''}</span>${lvTag(s.total)}</div>
   <div class="sc3"><div>النسبة الإجمالية<b>${pc(s.total,0)}</b>متوسط المدرسة ${pc(R.avg)}</div>${subs.slice(0,2).map(sj=>`<div>${esc(sj.name)}<b>${s.s[sj.name].abs?'غائب':pc(s.s[sj.name].pct,0)}</b>متوسط المدرسة ${pc(R.subj[sj.name].avg)}</div>`).join('')}</div>
@@ -1826,7 +1837,105 @@ function renderCycles(){
   $('#cycList').innerHTML=S.cycles.length?[...S.cycles].reverse().map(c=>`<div class="cyc"><div><b>${esc(c.label)}</b> <span class="pill">${esc(c.settings.year)}</span>${c.id===S.curCycle?' <span class="pill" style="background:#e8f7ef;color:var(--green)">الحالية</span>':''}<div class="muted" style="font-size:12.5px">${ar(c.data.students.length)} طالبًا · ${esc(c.data.subjects.map(s=>s.name).join('، '))} · حُفظت ${esc(c.saved)}</div></div><div class="row"><button class="btn sec" data-open="${c.id}">فتح</button><button class="btn red" data-del="${c.id}">حذف</button></div></div>`).join(''):'<div class="muted">لا توجد دورات محفوظة بعد.</div>';
   $('#cycList').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const c=S.cycles.find(x=>String(x.id)===b.dataset.open);S.data=c.data;S.settings={...c.settings};ITEMS=c.data.items||{};S.curCycle=c.id;save();renderSettings();enableTabs();show('dash')});
   $('#cycList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('حذف هذه الدورة؟',()=>{S.cycles=S.cycles.filter(x=>String(x.id)!==b.dataset.del);if(String(S.curCycle)===b.dataset.del){S.curCycle=null}save();renderCycles()}));
+  renderCmpCtl();
 }
+
+/* ================= مقارنة الدورات ================= */
+function cStats(d,cls){if(d.agg){const sv=S.data;S.data=d;const r=aggStats(d.subjects);S.data=sv;return r}return stats(d.students.filter(s=>!cls||s.cls===cls),d.subjects)}
+const verd=(d,t=1)=>d==null||isNaN(d)?'<span class="muted">—</span>':d>=t?'<span class="vd up">تحسّن</span>':d<=-t?'<span class="vd dn">انخفاض</span>':'<span class="vd eq">ثبات</span>';
+function cycOpt(c){return [c.id,c.label+' — '+c.settings.year+(c.settings.school?' — '+c.settings.school:'')]}
+function renderCmpCtl(){
+  const box=$('#cmpCtl');if(!box)return;const n=S.cycles.length;
+  if(n<2){box.innerHTML='<div class="muted">احفظ دورتين على الأقل (مثل: التشخيصي ثم قياس التقدم) لتظهر المقارنة بينهما.</div>';$('#cPages').innerHTML='';return}
+  const sorted=[...S.cycles].sort((a,b)=>a.id-b.id),opts=sorted.map(cycOpt);
+  const a=$('#cA'),b=$('#cB');const av=a&&a.value||sorted[n-2].id,bv=b&&b.value||sorted[n-1].id;
+  if(!a){box.innerHTML=`<div class="grid"><label class="f">الدورة الأساس (الأقدم)<select id="cA"></select></label><label class="f">الدورة المقارَنة (الأحدث)<select id="cB"></select></label><label class="f">الفصل<select id="cCls"></select></label></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="cGo"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg> إنشاء تقرير المقارنة</button><span class="sp"></span>
+   <button class="btn sec" id="cPdf" onclick="makePDF('v-cycles')" disabled>تنزيل PDF</button><button class="btn sec" id="cPrn" onclick="doPrint('v-cycles')" disabled>طباعة</button><button class="btn sec" id="cXls" disabled>كشف المقارنة Excel</button></div>`}
+  fillSelect($('#cA'),opts,av);fillSelect($('#cB'),opts,bv);
+  const clsOpts=()=>{const B=S.cycles.find(x=>String(x.id)===$('#cB').value);fillSelect($('#cCls'),[['','كل الفصول']].concat((B&&B.data.classes||[]).map(c=>[c,'فصل '+c])),$('#cCls').value)};clsOpts();
+  $('#cB').onchange=clsOpts;$('#cGo').onclick=()=>cmpReport($('#cA').value,$('#cB').value,$('#cCls').value);
+  $('#cXls').onclick=cmpExcel;
+}
+let CMP=null;
+function cmpReport(aId,bId,cls){
+  const A=S.cycles.find(x=>String(x.id)===String(aId)),B=S.cycles.find(x=>String(x.id)===String(bId));
+  if(!A||!B)return;if(A===B){toast('اختر دورتين مختلفتين للمقارنة');return}
+  const RA=cStats(A.data,cls),RB=cStats(B.data,cls);
+  const subs=B.data.subjects.filter(s=>A.data.subjects.some(x=>norm(x.name)===norm(s.name)));
+  if(!subs.length){toast('لا توجد مادة مشتركة بين الدورتين');return}
+  const aSub=n=>RA.subj[(A.data.subjects.find(x=>norm(x.name)===norm(n))||{}).name];
+  const aDom=(sn,d)=>{const x=aSub(sn);return x&&(x.doms.find(y=>norm(y.d)===norm(d))||{}).avg};
+  const doms=subs.flatMap(sj=>RB.subj[sj.name].doms.filter(d=>d.avg!=null).map(d=>({s:sj.name,d:d.d,b:d.avg,a:aDom(sj.name,d.d)}))).map(x=>({...x,c:x.a!=null?x.b-x.a:null}));
+  // الطلاب
+  const pm=(!A.data.agg&&!B.data.agg)?prevMap(A.id):null;
+  const studs=pm?B.data.students.filter(s=>(!cls||s.cls===cls)&&!s.absAll&&s.total!=null):[];
+  const rows=studs.map(s=>{const p=findPrev(pm,s);return {s,p:p&&!p.absAll&&p.total!=null?p:null}}).filter(r=>r.p).map(r=>({...r,c:r.s.total-r.p.total}));
+  const unmatched=studs.length-rows.length;
+  const sv=S.settings;S.settings={...B.settings};PG=[];
+  const shn=c=>c.measure||c.label,same=shn(A)===shn(B);const K='تقرير المقارنة بين الدورات',la=esc(shn(A)+(same?' ('+A.settings.year+')':'')),lb=esc(shn(B)+(same?' ('+B.settings.year+')':''));let o=0,b='';
+  const dAvg=(RB.avg!=null&&RA.avg!=null)?RB.avg-RA.avg:null;
+  const pctTop=R=>R.takers&&R.takers.length?(R.lvc[0]+R.lvc[1])/R.takers.length*100:null;
+  const pctMast=x=>x&&x.n&&x.ct.some(v=>v)?x.ct[0]/x.n*100:null;
+  b=`<div class="ptitle"><h1>تقرير المقارنة بين الدورات</h1><p>${la} ← ${lb}${cls?' — فصل '+esc(cls):''}</p></div>`;
+  b+=sec(ORD[o++],'بطاقة المقارنة',`<table class="kv"><tr><td class="k">المدرسة</td><td>${esc(B.settings.school)}</td><td class="k">الصف</td><td>${esc(B.settings.grade)}${cls?' — فصل '+esc(cls):''}</td></tr>
+   <tr><td class="k">الدورة الأساس</td><td>${la} (${esc(A.settings.year)})</td><td class="k">الدورة المقارَنة</td><td>${lb} (${esc(B.settings.year)})</td></tr>
+   <tr><td class="k">المختبرون</td><td>${ar(RA.agg?A.data.agg.n:RA.takers.length)} ← ${ar(RB.agg?B.data.agg.n:RB.takers.length)}</td><td class="k">طلاب شاركوا في الدورتين</td><td>${pm?ar(rows.length):'— (ملف متوسطات فقط)'}</td></tr></table>`);
+  // المؤشرات
+  const ind=[['النسبة الإجمالية',RA.avg,RB.avg]].concat(subs.map(sj=>[esc(sj.name),aSub(sj.name)&&aSub(sj.name).avg,RB.subj[sj.name].avg]));
+  if(!RA.agg&&!RB.agg){ind.push(['نسبة «ممتاز وجيد جدًا»',pctTop(RA),pctTop(RB)]);subs.forEach(sj=>ind.push([`نسبة «متمكن» — ${esc(sj.name)}`,pctMast(aSub(sj.name)),pctMast(RB.subj[sj.name])]))}
+  const gA=A.data.ref&&!cls&&RA.avg!=null&&A.data.ref.avg!=null?RA.avg-A.data.ref.avg:null,gB=B.data.ref&&!cls&&RB.avg!=null&&B.data.ref.avg!=null?RB.avg-B.data.ref.avg:null;
+  if(gA!=null&&gB!=null)ind.push(['الفارق عن متوسط الإدارة',gA,gB,1]);
+  const sgn=v=>v==null?'—':'<span dir="ltr" style="unicode-bidi:isolate">'+(v>=0?'+':'−')+f1(Math.abs(v))+'</span>';
+  b+=sec(ORD[o++],'المؤشرات الرئيسة',`<div class="kpis" style="grid-template-columns:repeat(${Math.min(5,subs.length+1)},1fr)">${ind.slice(0,subs.length+1).map(r=>`<div class="kpi"><div class="lb">${r[0]}</div><div class="v" style="color:${r[2]-r[1]>=0?'var(--green)':'var(--red)'}">${r[1]!=null&&r[2]!=null?sgn(r[2]-r[1]):'—'}</div><div class="sm">${pc(r[1])} ← ${pc(r[2])}</div></div>`).join('')}</div>
+   <table class="t" style="margin-top:8px"><tr><th>المؤشر</th><th>${la}</th><th>${lb}</th><th>الفارق</th><th>الحكم</th></tr>${ind.map(r=>{const d=r[1]!=null&&r[2]!=null?r[2]-r[1]:null;return `<tr><td class="s">${r[0]}</td><td>${r[3]?sgn(r[1]):pc(r[1])}</td><td>${r[3]?sgn(r[2]):pc(r[2])}</td><td><b>${chg(d)}</b></td><td>${verd(d)}</td></tr>`}).join('')}</table>
+   ${dAvg!=null?`<div class="${dAvg>=-0.99?'strength':'weakb'}">${dAvg>=1?`<b>تحسّن عام</b>: ارتفعت النسبة الإجمالية بمقدار ${f1(dAvg)} نقطة بين «${la}» و«${lb}».`:dAvg<=-1?`<b>انخفاض عام</b>: تراجعت النسبة الإجمالية بمقدار ${f1(-dAvg)} نقطة بين «${la}» و«${lb}»، ويلزم مراجعة المجالات الأكثر تراجعًا أدناه.`:`<b>ثبات</b>: النسبة الإجمالية متقاربة بين الدورتين (الفارق ${f1(Math.abs(dAvg))} نقطة).`}${gA!=null&&gB!=null?`<br>• الفارق عن متوسط الإدارة: ${sgn(gA)} ← ${sgn(gB)} نقطة.`:''}</div>`:''}
+   <div class="muted" style="font-size:8.6pt">الحكم: «تحسّن» عند ارتفاع نقطة فأكثر، و«انخفاض» عند تراجع نقطة فأكثر، وما بينهما «ثبات». النموذجان مختلفان، فالفروق مؤشر على الاتجاه لا مقارنة دقيقة.</div>`,dAvg!=null?'الفارق الإجمالي '+sgn(dAvg):'');
+  page(K,b);
+  // المجالات
+  const withC=doms.filter(d=>d.c!=null);
+  const hi=[...doms].sort((x,y)=>y.b-x.b).slice(0,3),lo=[...doms].sort((x,y)=>x.b-y.b).slice(0,3);
+  const up=withC.filter(d=>d.c>=1).sort((x,y)=>y.c-x.c).slice(0,3),dn=withC.filter(d=>d.c<=-1).sort((x,y)=>x.c-y.c).slice(0,3);
+  const li=(arr,f)=>arr.length?arr.map(f).join('<br>'):'—';
+  b=sec(ORD[o++],'مقارنة المجالات',doms.length?`<div class="cmpd">${doms.map(d=>{const c=CT[ctIdx(d.b)].col;return `<div class="dom"><div class="nm">${esc(d.d)} <span class="sj">${esc(d.s)}</span><b style="float:left">${chg(d.c)}</b></div>
+     <div class="cb"><span>السابقة</span><div class="tr"><div style="width:${d.a||0}%;background:#9fb3bd"></div></div><i>${pc(d.a)}</i></div><div class="cb"><span>الحالية</span><div class="tr"><div style="width:${d.b}%;background:${c}"></div></div><i style="color:${c}">${pc(d.b)}</i></div></div>`}).join('')}</div>
+   <table class="t" style="margin-top:8px"><tr><th>المجال</th><th>المادة</th><th>${la}</th><th>${lb}</th><th>الفارق</th><th>الحكم</th><th>الفئة الحالية</th></tr>${doms.map(d=>`<tr><td class="s">${esc(d.d)}</td><td>${esc(d.s)}</td><td>${pc(d.a)}</td><td class="${LV[lvIdx(d.b)].h}"><b>${pc(d.b)}</b></td><td><b>${chg(d.c)}</b></td><td>${verd(d.c)}</td><td><span class="lvl" style="background:${CT[ctIdx(d.b)].col}">${CT[ctIdx(d.b)].n}</span></td></tr>`).join('')}</table>`:'<div class="muted">لا تتوفر نتائج المجالات في هذه الدورة.</div>');
+  if(doms.length>4){page(K,b);b=''}
+  if(doms.length)b+=sec(ORD[o++],'أبرز المجالات',`<div class="cmp4"><div class="strength"><b>المجالات الأعلى في «${lb}»</b><br>${li(hi,d=>`• ${esc(d.d)} (${esc(d.s)}): ${pc(d.b)}`)}</div><div class="weakb"><b>المجالات الأدنى في «${lb}»</b><br>${li(lo,d=>`• ${esc(d.d)} (${esc(d.s)}): ${pc(d.b)}`)}</div>
+   <div class="strength"><b>الأكثر تحسنًا</b><br>${li(up,d=>`• ${esc(d.d)}: ${pc(d.a)} ← ${pc(d.b)} (${sgn(d.c)})`)}</div><div class="weakb"><b>الأكثر تراجعًا</b><br>${li(dn,d=>`• ${esc(d.d)}: ${pc(d.a)} ← ${pc(d.b)} (${sgn(d.c)})`)}</div></div>`);
+  // أداء الطلاب
+  if(rows.length){
+    const g3=[0,0,0];rows.forEach(r=>g3[r.c>=5?0:r.c<=-5?2:1]++);
+    const tr=subs.map(sj=>{const an=(A.data.subjects.find(x=>norm(x.name)===norm(sj.name))||{}).name;const m=[[0,0,0],[0,0,0],[0,0,0]];let u=0,st=0,dw=0;
+      rows.forEach(r=>{const x=r.s.s[sj.name],y=r.p.s[an];if(!x||!y||x.abs||y.abs||x.pct==null||y.pct==null)return;const i=ctIdx(y.pct),j=ctIdx(x.pct);m[i][j]++;if(j<i)u++;else if(j>i)dw++;else st++});return {sj,m,u,st,dw}});
+    b+=sec(ORD[o++],'أداء الطلاب بين الدورتين',`${sbar(g3,0,['var(--l1)','var(--l3)','var(--l5)'])}<div class="leg"><span><i style="background:var(--l1)"></i>تحسّن (+٥ فأكثر) ${ar(g3[0])}</span><span><i style="background:var(--l3)"></i>ثبات ${ar(g3[1])}</span><span><i style="background:var(--l5)"></i>تراجع (−٥ فأكثر) ${ar(g3[2])}</span></div>
+     <table class="t" style="margin-top:8px"><tr><th>المادة</th><th>انتقلوا لفئة أعلى</th><th>بقوا في فئتهم</th><th>انتقلوا لفئة أدنى</th><th>خرجوا من «يحتاج دعمًا»</th><th>دخلوا «يحتاج دعمًا»</th></tr>${tr.map(t=>`<tr><td class="s">${esc(t.sj.name)}</td><td style="color:var(--green)"><b>${ar(t.u)}</b></td><td>${ar(t.st)}</td><td style="color:var(--red)"><b>${ar(t.dw)}</b></td><td>${ar(t.m[2][0]+t.m[2][1])}</td><td>${ar(t.m[0][2]+t.m[1][2])}</td></tr>`).join('')}</table>
+     <div class="muted" style="font-size:8.6pt;margin-top:4px">يشمل ${ar(rows.length)} طالبًا شاركوا في الدورتين${unmatched?`، ولم يُعثر على ${ar(unmatched)} طالبًا في الدورة الأساس (طلاب جدد أو اختلاف في كتابة الاسم)`:''}.</div>`,'متوسط التغير '+sgn(mean(rows.map(r=>r.c))));
+    const best=[...rows].sort((x,y)=>y.c-x.c).filter(r=>r.c>0).slice(0,5),worst=[...rows].sort((x,y)=>x.c-y.c).filter(r=>r.c<0).slice(0,5);
+    const mini=(arr,t)=>`<div><div style="font-weight:700;color:var(--navy);font-size:10pt;margin-bottom:3px">${t}</div><table class="t"><tr><th>الطالب</th><th>${la}</th><th>${lb}</th><th>الفارق</th></tr>${arr.length?arr.map(r=>`<tr><td class="s">${esc(r.s.name)}</td><td>${pc(r.p.total,0)}</td><td>${pc(r.s.total,0)}</td><td><b>${chg(r.c)}</b></td></tr>`).join(''):'<tr><td colspan="4">—</td></tr>'}</table></div>`;
+    b+=sec(ORD[o++],'أبرز المتحسنين والأكثر تراجعًا',`<div class="cmp2">${mini(best,'الأكثر تحسنًا')}${mini(worst,'الأكثر تراجعًا')}</div>`);
+    page(K,b);
+    const all=[...rows].sort((x,y)=>y.c-x.c);
+    b=sec(ORD[o++],'كشف تغير أداء الطلاب',`<table class="t"><tr><th>م</th><th>الطالب</th>${B.data.classes.length>1&&!cls?'<th>الفصل</th>':''}<th>${la}</th><th>${lb}</th><th>الفارق</th>${subs.map(sj=>`<th>${esc(sj.name)}</th>`).join('')}<th>الحكم</th></tr>${all.map((r,i)=>{const an=n=>(A.data.subjects.find(x=>norm(x.name)===norm(n))||{}).name;
+      return `<tr><td>${ar(i+1)}</td><td class="s">${esc(r.s.name)}</td>${B.data.classes.length>1&&!cls?`<td>${esc(r.s.cls||'')}</td>`:''}<td>${pc(r.p.total,0)}</td><td>${pc(r.s.total,0)}</td><td><b>${chg(r.c)}</b></td>${subs.map(sj=>{const x=r.s.s[sj.name],y=r.p.s[an(sj.name)];return `<td>${x&&y&&!x.abs&&!y.abs&&x.pct!=null&&y.pct!=null?pc(x.pct,0)+' ('+chg(x.pct-y.pct)+')':'—'}</td>`}).join('')}<td>${verd(r.c,5)}</td></tr>`}).join('')}</table>`,ar(all.length)+' طالبًا');
+  }
+  // التوصيات
+  const rec=[];
+  if(dn.length)rec.push(`تحليل أسباب التراجع في ${dn.map(d=>'«'+esc(d.d)+'»').join(' و')} ومراجعة طرائق تدريسها، وإدراجها أولوية في الخطة العلاجية.`);
+  if(lo.length)rec.push(`تكثيف المعالجة في المجالات الأدنى: ${lo.filter(d=>d.b<75).map(d=>'«'+esc(d.d)+'»').join(' و')||lo.map(d=>'«'+esc(d.d)+'»').join(' و')}، مع أوراق عمل قصيرة وقياس متكرر.`);
+  if(up.length)rec.push(`تعميم الممارسات التي أسهمت في تحسن ${up.map(d=>'«'+esc(d.d)+'»').join(' و')} وتبادلها بين المعلمين.`);
+  if(rows.length){const w=rows.filter(r=>r.c<=-5).length;if(w)rec.push(`متابعة فردية للطلاب الذين تراجعوا ٥ نقاط فأكثر (${ar(w)} طالبًا) والتواصل مع أولياء أمورهم.`);const g=rows.filter(r=>r.c>=5).length;if(g)rec.push(`تعزيز الطلاب المتحسنين (${ar(g)} طالبًا) وتكريمهم لرفع الدافعية.`)}
+  rec.push('إعادة المقارنة بعد القياس القادم لمتابعة أثر الخطط العلاجية والإثرائية.');
+  b+=sec(ORD[o++],'التوصيات',`<ol style="margin:0;padding-inline-start:20px;line-height:1.9;font-size:10pt">${rec.map(r=>`<li>${r}</li>`).join('')}</ol>`)+sign(['منسق الاختبارات',B.settings.coord],['مدير المدرسة',B.settings.principal]);
+  page(K,b);
+  flush($('#cPages'));S.settings=sv;CMP={A,B,rows,subs,la:shn(A),lb:shn(B)+(same?' '+B.settings.year:'')};
+  ['#cPdf','#cPrn','#cXls'].forEach(s=>$(s).disabled=false);$('#cXls').disabled=!rows.length;
+  $('#cPages').scrollIntoView({behavior:'smooth'});
+}
+function cmpExcel(){if(!CMP||typeof XLSX==='undefined')return;const {A,rows,subs,la,lb}=CMP;const an=n=>(A.data.subjects.find(x=>norm(x.name)===norm(n))||{}).name;const r1=v=>v==null?'':Math.round(v*10)/10;
+  const head=['الطالب','الفصل',la,lb,'الفارق',...subs.flatMap(sj=>[sj.name+' — '+la,sj.name+' — '+lb,sj.name+' — الفارق']),'الحكم'];
+  const data=[...rows].sort((x,y)=>y.c-x.c).map(r=>[r.s.name,r.s.cls||'',r1(r.p.total),r1(r.s.total),r1(r.c),...subs.flatMap(sj=>{const x=r.s.s[sj.name],y=r.p.s[an(sj.name)];const a=y&&!y.abs?y.pct:null,b=x&&!x.abs?x.pct:null;return [r1(a),r1(b),a!=null&&b!=null?r1(b-a):'']}),r.c>=5?'تحسّن':r.c<=-5?'تراجع':'ثبات']);
+  const ws=XLSX.utils.aoa_to_sheet([head,...data]);const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'المقارنة');XLSX.writeFile(wb,'مقارنة الدورات - '+(CMP.B.settings.school||'المدرسة')+'.xlsx')}
 
 /* ================= excel out ================= */
 $('#xlsOut').onclick=()=>{if(typeof XLSX==='undefined')return;const subs=S.data.subjects,R=stats(curStudents($('#aClass').value),subs);
